@@ -1,4 +1,4 @@
--- Creation des tables de la base de donnees MiPlan
+-- Creation des tables de la base de donnees MealPlan
 CREATE TABLE utilisateur (
     id_utilisateur SERIAL PRIMARY KEY,
     pseudo VARCHAR(50) NOT NULL,
