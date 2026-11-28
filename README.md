@@ -1,4 +1,4 @@
-# MiPlan
+# MealPlan
 
 SAE Développement Web - BUT Informatique S3
 
