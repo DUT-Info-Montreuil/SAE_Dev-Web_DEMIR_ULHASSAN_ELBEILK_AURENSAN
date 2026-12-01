@@ -11,10 +11,15 @@
         <h1>MealPlan</h1>
         <nav>
             <a href="index.php">Accueil</a>
+            <a href="index.php?module=recettes">Recettes</a>
+            <?php /* si l'id est en session on affiche les liens du compte, sinon connexion et inscription */ ?>
             <?php if (isset($_SESSION["id_utilisateur"])) { ?>
+                <a href="index.php?module=planning">Mon planning</a>
                 <span>
+                    <?php /* <?= c'est la version courte de echo. htmlspecialchars affiche le pseudo comme du texte */ ?>
                     <?= htmlspecialchars($_SESSION["pseudo"], ENT_QUOTES, "UTF-8") ?>
                 </span>
+                <?php /* on utilise un formulaire pour la deconnexion afin d'envoyer le jeton avec le POST */ ?>
                 <form method="POST" action="index.php?module=utilisateur&action=deconnexion">
 
                     <input type="hidden" name="csrf"

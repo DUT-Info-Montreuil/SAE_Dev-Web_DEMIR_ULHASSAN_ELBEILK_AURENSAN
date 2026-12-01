@@ -1,12 +1,11 @@
 -- Insertion des donnees de test
 
--- Utilisateurs de test
+-- Utilisateurs de test (mot de passe de démonstration : Test1234!)
 INSERT INTO utilisateur (pseudo, email, mot_de_passe_hash, role) VALUES
-('alina', 'alina@mealplan.fr', 'Test1234!', 'utilisateur'),
-('mathis', 'mathis@mealplan.fr', 'Test1234!', 'utilisateur');
--- Mots de passe temporaires en clair (Test1234!) pour les tests R1 ;
--- le hashage (password_hash / password_verify) sera integre avec US01.
+('alina', 'alina@mealplan.fr', '$2y$12$W5WRc4qT7qnlq951WSb1r.9WZkH54vEG1xFahOPRVj7/YgUafjnJC', 'utilisateur'),
+('mathis', 'mathis@mealplan.fr', '$2y$12$mfAJ460HUxmDdCMTSW2v1erOeNTNlMF4wxXD48ik2P9DIztW05TRG', 'utilisateur');
 
+-- les recettes de test plus bas utilisent les ids des categories et ingredients de cette base neuve
 -- Catégories
 INSERT INTO categorie (nom) VALUES
 ('Rapide'),
@@ -27,6 +26,7 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
 ('Omelette simple',10, 2, '1. Battre les oeufs avec le lait. 2. Cuire a la poele 5 minutes.', 'validee', 1),
 ('Riz sauce tomate', 20, 4, '1. Cuire le riz. 2. Melanger avec la sauce tomate chaude.', 'validee', 2);
 
+-- ex : la recette 1 contient 200 g de l'ingredient 1
 -- Composition des recettes
 INSERT INTO composer (id_recette, id_ingredient, quantite, unite) VALUES
 (1, 1, 200, 'g'),

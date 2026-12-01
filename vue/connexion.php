@@ -22,14 +22,17 @@
 
         <h2>Se connecter</h2>
 
+        <?php /* le controleur remplit $erreur si les infos ne passent pas ses verifications */ ?>
         <?php if (!empty($erreur)) { ?>
             <p class="erreur">
                 <?= htmlspecialchars($erreur, ENT_QUOTES, "UTF-8") ?>
             </p>
         <?php } ?>
 
+        <?php /* les champs sont envoyes dans $_POST, avec les cles donnees par leurs attributs name */ ?>
         <form method="POST" action="index.php?module=utilisateur&action=connexion">
 
+            <?php /* champ invisible pour renvoyer le jeton de session avec le formulaire */ ?>
             <input type="hidden" name="csrf"
                    value="<?= htmlspecialchars($_SESSION["csrf"], ENT_QUOTES, "UTF-8") ?>">
 

@@ -6,17 +6,22 @@ class RecetteVue
     public function afficherDetail(?Recette $recette): void
     {
         echo '<!doctype html><html lang="fr"><head><meta charset="utf-8">';
-        echo '<title>MealPlan</title></head><body>';
+        echo '<title>MealPlan - Détail de la recette</title>';
+        echo '<link rel="stylesheet" href="css/style.css"></head><body>';
+        echo '<a href="index.php?module=recettes">Retour aux recettes</a>';
 
+        // null veut dire qu'il n'y a pas de recette a afficher pour cette adresse
         if ($recette === null) {
             echo '<p>Cette recette n\'existe pas.</p>';
         } else {
+            // htmlspecialchars fait afficher le texte des donnees sans l'interpreter comme du HTML
             echo '<h1>' . htmlspecialchars($recette->getTitre()) . '</h1>';
             echo '<p>Catégorie : ' . htmlspecialchars($recette->getCategorie()) . '</p>';
             echo '<p>Temps de préparation : ' . $recette->getTempsPreparation() . ' min</p>';
             echo '<p>Pour ' . $recette->getPortionsReference() . ' portions</p>';
 
             echo '<h2>Ingrédients</h2><ul>';
+            // on fait une ligne de la liste HTML pour chaque ingredient
             foreach ($recette->getIngredients() as $ingredient) {
                 echo '<li>' . htmlspecialchars($ingredient['nom']) . ' : '
                     . htmlspecialchars($ingredient['quantite']) . ' '

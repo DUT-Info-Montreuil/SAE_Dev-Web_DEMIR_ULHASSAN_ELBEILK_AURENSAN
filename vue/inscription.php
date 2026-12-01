@@ -20,6 +20,7 @@
 
     <main>
         <h2>Créer un compte</h2>
+        <?php /* on affiche le message donne par le controleur si l'inscription a echoue */ ?>
         <?php if (!empty($erreur)) { ?>
             <p class="erreur">
                 <?= htmlspecialchars($erreur, ENT_QUOTES, "UTF-8") ?>
@@ -28,9 +29,11 @@
 
         <form method="POST" action="index.php?module=utilisateur&action=inscription">
 
+            <?php /* le controleur compare ce jeton a celui de la session */ ?>
             <input type="hidden" name="csrf"
                    value="<?= htmlspecialchars($_SESSION["csrf"], ENT_QUOTES, "UTF-8") ?>">
 
+            <?php /* required et maxlength aident a remplir le formulaire, le controleur reverifie les valeurs */ ?>
             <label for="pseudo">Pseudo</label>
             <input type="text" id="pseudo" name="pseudo" maxlength="50" required>
 

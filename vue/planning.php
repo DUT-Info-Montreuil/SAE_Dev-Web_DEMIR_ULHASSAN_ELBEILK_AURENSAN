@@ -20,9 +20,11 @@
                 </tr>
             </thead>
             <tbody>
+                <?php /* foreach passe sur les 7 jours dans l'ordre et donne leur numero de 0 a 6 */ ?>
                 <?php foreach ($jours as $numero => $jour): ?>
                     <tr>
                         <th scope="row"><?= $jour ?></th>
+                        <?php /* ?? affiche Aucun repas quand la case midi ou soir manque dans le tableau */ ?>
                         <td><?= htmlspecialchars($repas[$numero]['midi'] ?? 'Aucun repas', ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($repas[$numero]['soir'] ?? 'Aucun repas', ENT_QUOTES, 'UTF-8') ?></td>
                     </tr>

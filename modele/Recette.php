@@ -2,6 +2,7 @@
 
 class recette
 {
+    // ?int veut dire que l'id peut etre un entier ou null
     private ?int $id;
     private string $titre;
     private string $categorie;
@@ -15,6 +16,7 @@ class recette
         $this->id = $id;
     }
 
+    // fabrique un objet Recette a partir de la ligne SQL et des ingredients associes
     public static function fromLigne(array $ligne, array $ingredients): self
     {
         $recette = new self((int) $ligne['id_recette']);
@@ -27,6 +29,7 @@ class recette
         return $recette;
     }
 
+    // les get permettent a la vue de lire les donnees gardees dans l'objet
     public function getId(): int { return $this->id; }
     public function getTitre(): string { return $this->titre; }
     public function getCategorie(): string { return $this->categorie; }
