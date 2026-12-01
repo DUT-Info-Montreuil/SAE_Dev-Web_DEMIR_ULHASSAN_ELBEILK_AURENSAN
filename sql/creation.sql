@@ -36,6 +36,7 @@ CREATE TABLE recette (
     CHECK (portions_reference > 0)
 );
 -- Table planning
+-- un planning par utilisateur et par semaine grace a UNIQUE
 CREATE TABLE planning (
     id_planning SERIAL PRIMARY KEY,
     debut_semaine DATE NOT NULL,
@@ -44,6 +45,7 @@ CREATE TABLE planning (
     UNIQUE (id_utilisateur, debut_semaine)
 );
 -- Table repas planifie
+-- un seul repas par date et par creneau dans un planning
 CREATE TABLE repas_planifie (
     id_repas SERIAL PRIMARY KEY,
     date_repas DATE NOT NULL,
@@ -65,6 +67,7 @@ CREATE TABLE liste_courses (
     FOREIGN KEY (id_planning) REFERENCES planning(id_planning)
 );
 -- Table ligne de courses
+-- une ligne par ingredient et unite dans une liste, avec son etat coche ou non
 CREATE TABLE ligne_courses (
     id_ligne SERIAL PRIMARY KEY,
     quantite NUMERIC NOT NULL,
@@ -78,6 +81,7 @@ CREATE TABLE ligne_courses (
     UNIQUE (id_liste, id_ingredient, unite)
 );
 -- Association composer
+-- une recette et un ingredient sont relies ici avec la quantite et son unite
 CREATE TABLE composer (
     id_recette INTEGER,
     id_ingredient INTEGER,
