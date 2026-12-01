@@ -14,7 +14,11 @@
     <ul>
         <?php foreach ($recettes as $recette): ?>
             <li>
-                <h2><?= htmlspecialchars($recette['titre'], ENT_QUOTES, 'UTF-8') ?></h2>
+                <h2>
+                    <a href="index.php?route=detail&amp;id=<?= (int) $recette['id_recette'] ?>">
+                        <?= htmlspecialchars($recette['titre'], ENT_QUOTES, 'UTF-8') ?>
+                    </a>
+                </h2>
                 <p>
                     Catégorie : <?= htmlspecialchars($recette['categorie_nom'], ENT_QUOTES, 'UTF-8') ?> |
                     Préparation : <?= htmlspecialchars((string) $recette['temps_preparation'], ENT_QUOTES, 'UTF-8') ?> min |

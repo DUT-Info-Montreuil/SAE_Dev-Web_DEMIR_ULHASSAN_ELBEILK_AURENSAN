@@ -28,6 +28,8 @@ class RecetteVue
             echo '<p>' . htmlspecialchars($recette->getEtapes()) . '</p>';
         }
 
+        echo '<p><a href="index.php">← Retour à la liste des recettes</a></p>';
+
         echo '</body></html>';
     }
 }
