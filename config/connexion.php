@@ -1,6 +1,6 @@
 <?php
 
-function getConnexion(): PDO{
+function getConnexion() {
     $config = require __DIR__ . '/local.php';
     $pdo = new PDO(
         "pgsql:host=" . $config["hote"]
