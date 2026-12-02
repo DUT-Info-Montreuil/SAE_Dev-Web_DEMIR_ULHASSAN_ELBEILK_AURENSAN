@@ -18,11 +18,14 @@
             <ul>
                 <?php foreach ($courses as $ligne): ?>
                     <li>
-                        <span><?= htmlspecialchars($ligne['nom'], ENT_QUOTES, 'UTF-8') ?></span>
-                        <strong>
-                            <?= htmlspecialchars(str_replace('.', ',', $ligne['quantite']), ENT_QUOTES, 'UTF-8') ?>
-                            <?= htmlspecialchars($ligne['unite'], ENT_QUOTES, 'UTF-8') ?>
-                        </strong>
+                        <label>
+                            <input type="checkbox">
+                            <span><?= htmlspecialchars($ligne['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                            <strong>
+                                <?= htmlspecialchars(str_replace('.', ',', $ligne['quantite']), ENT_QUOTES, 'UTF-8') ?>
+                                <?= htmlspecialchars($ligne['unite'], ENT_QUOTES, 'UTF-8') ?>
+                            </strong>
+                        </label>
                     </li>
                 <?php endforeach; ?>
             </ul>
