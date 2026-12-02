@@ -32,6 +32,8 @@ class RecetteVue
 
             echo '<h2>Étapes</h2>';
             echo '<p>' . htmlspecialchars($recette->getEtapes()) . '</p>';
+            echo '<a class="bouton" href="index.php?module=planning&amp;action=ajouter&amp;id='
+                . $recette->getId() . '">Ajouter au planning</a>';
         }
 
         echo '</main></body></html>';

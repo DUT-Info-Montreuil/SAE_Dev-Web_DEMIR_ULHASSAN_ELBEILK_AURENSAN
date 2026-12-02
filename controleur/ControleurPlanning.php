@@ -2,6 +2,16 @@
 
 require_once __DIR__ . '/../config/connexion.php';
 require_once __DIR__ . '/../modele/Planning.php';
+require_once __DIR__ . '/../modele/RecetteRepository.php';
+
+function verifierJetonPlanning(): void
+{
+    $jeton = $_POST['csrf'] ?? '';
+    if (!is_string($jeton) || !hash_equals($_SESSION['csrf'], $jeton)) {
+        http_response_code(403);
+        exit('Requête invalide.');
+    }
+}
 
 function gererPlanning(string $action): void
 {
@@ -12,21 +22,67 @@ function gererPlanning(string $action): void
         exit;
     }
 
-    $modele = new Planning(getConnexion());
+    $pdo = getConnexion();
+    $modele = new Planning($pdo);
     // le compte vient de la session, y compris quand on demande la liste de courses
     $idUtilisateur = $_SESSION['id_utilisateur'];
+    $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
     switch ($action) {
+        case 'ajouter':
+            $idRecette = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
+            if (!$idRecette) {
+                http_response_code(400);
+                exit('Identifiant de recette invalide.');
+            }
+            if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+                $repository = new RecetteRepository($pdo);
+                $recette = $repository->findById($idRecette);
+                if ($recette === null) {
+                    http_response_code(404);
+                    exit('Recette introuvable.');
+                }
+                require __DIR__ . '/../vue/ajout_repas.php';
+                return;
+            }
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                header('Allow: GET, POST');
+                http_response_code(405);
+                exit('Méthode non autorisée.');
+            }
+            verifierJetonPlanning();
+            $jour = filter_input(INPUT_POST, 'jour', FILTER_VALIDATE_INT);
+            $creneau = $_POST['creneau'] ?? '';
+            // le lundi vaut 0, c'est bien un jour valide
+            if (!is_int($jour) || !isset($jours[$jour]) || !in_array($creneau, ['midi', 'soir'], true)) {
+                http_response_code(400);
+                exit('Jour ou créneau invalide.');
+            }
+            try {
+                $resultat = $modele->ajouterRepas($idUtilisateur, $idRecette, $jour, $creneau);
+            } catch (PDOException $exception) {
+                http_response_code(500);
+                exit('Impossible d’ajouter le repas. Réessayez depuis la recette.');
+            }
+            if ($resultat === 'recette_absente') {
+                http_response_code(404);
+                exit('Recette introuvable.');
+            }
+            if ($resultat === 'occupe') {
+                $_SESSION['message_planning'] = "$jours[$jour] $creneau est déjà occupé. Le repas prévu a été conservé.";
+            } else {
+                $_SESSION['message_planning'] = "Repas ajouté pour le créneau du " . strtolower($jours[$jour]) . " $creneau.";
+            }
+            header('Location: index.php?module=planning', true, 303);
+            return;
+
         case 'sauvegarder':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 header('Allow: POST');
                 http_response_code(405);
                 exit('Utilisez le formulaire du planning.');
             }
-            $jeton = $_POST['csrf'] ?? '';
-            if (!is_string($jeton) || !hash_equals($_SESSION['csrf'], $jeton)) {
-                http_response_code(403);
-                exit('Requête invalide.');
-            }
+            verifierJetonPlanning();
             try {
                 $modele->sauvegarderEtGenererCourses($idUtilisateur);
             } catch (PDOException $exception) {
@@ -51,7 +107,9 @@ function gererPlanning(string $action): void
     }
 
     $repas = $modele->recupererRepas($idUtilisateur);
-    $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    // le message ne doit apparaitre qu'une fois apres le retour au planning
+    $message = $_SESSION['message_planning'] ?? '';
+    unset($_SESSION['message_planning']);
 
     // la vue peut utiliser $repas et $jours car elle est incluse ici
     require __DIR__ . '/../vue/planning.php';
