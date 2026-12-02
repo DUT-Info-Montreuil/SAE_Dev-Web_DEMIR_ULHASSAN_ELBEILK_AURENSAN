@@ -58,8 +58,15 @@ function gererPlanning(string $action): void
                 http_response_code(400);
                 exit('Jour ou créneau invalide.');
             }
+            // La colonne portions_choisies est un INTEGER PostgreSQL.
+            $portions = filter_input(INPUT_POST, 'portions', FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
+            if (!is_int($portions)) {
+                http_response_code(400);
+                exit('Nombre de portions invalide. Saisissez un entier positif.');
+            }
             try {
-                $resultat = $modele->ajouterRepas($idUtilisateur, $idRecette, $jour, $creneau);
+                $resultat = $modele->ajouterRepas($idUtilisateur, $idRecette, $jour, $creneau, $portions);
             } catch (PDOException $exception) {
                 http_response_code(500);
                 exit('Impossible d’ajouter le repas. Réessayez depuis la recette.');

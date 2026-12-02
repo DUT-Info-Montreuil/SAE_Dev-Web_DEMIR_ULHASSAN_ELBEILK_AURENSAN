@@ -30,6 +30,11 @@
                         <option value="soir">Soir</option>
                     </select>
                 </p>
+                <p>
+                    <label for="portions">Nombre de portions</label>
+                    <input type="number" id="portions" name="portions" min="1" max="2147483647"
+                           value="<?= $recette->getPortionsReference() ?>" required>
+                </p>
             </fieldset>
             <p><button type="submit">Ajouter le repas</button></p>
         </form>
