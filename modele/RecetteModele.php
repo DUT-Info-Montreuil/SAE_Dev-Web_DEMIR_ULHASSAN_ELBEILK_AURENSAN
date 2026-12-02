@@ -9,7 +9,7 @@ class RecetteModele
         $this->pdo = $pdo;
     }
 
-    public function getRecettesEquipe(): array
+    public function getRecettesEquipe(string $nom = ''): array
     {
         // on prend les infos utiles pour la liste, avec le nom de la categorie grace au JOIN
         // pour R1 on garde les recettes validees de l'equipe, leur id_createur vaut NULL
@@ -26,11 +26,13 @@ class RecetteModele
             INNER JOIN categorie c ON r.id_categorie = c.id_categorie
             LEFT JOIN utilisateur u ON r.id_createur = u.id_utilisateur
             WHERE r.statut = \'validee\' AND r.id_createur IS NULL
+              AND POSITION(LOWER(:nom) IN LOWER(r.titre)) > 0
             ORDER BY r.id_recette DESC
         ';
 
-        // query suffit ici car la requete n'a pas de parametre venant de l'adresse
-        $stmt = $this->pdo->query($sql);
+        // POSITION cherche le texte dans le titre. Une recherche vide garde toutes les recettes.
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['nom' => $nom]);
 
         // FETCH_ASSOC donne des lignes indexees par nom de colonne, ex : $recette['titre']
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

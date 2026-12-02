@@ -67,6 +67,9 @@ switch ($module) {
             case 'liste':
                 $controleur->consulterRecettes();
                 break;
+            case 'suggestions':
+                $controleur->consulterRecettes(true);
+                break;
             case 'detail':
                 // ex : id=2 ouvre la recette 2, on verifie que c'est bien un entier positif
                 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
