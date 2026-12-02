@@ -18,7 +18,7 @@
         </nav>
     </header>
 
-    <main>
+    <main class="compte">
         <h2>Créer un compte</h2>
         <?php /* on affiche le message donne par le controleur si l'inscription a echoue */ ?>
         <?php if (!empty($erreur)) { ?>

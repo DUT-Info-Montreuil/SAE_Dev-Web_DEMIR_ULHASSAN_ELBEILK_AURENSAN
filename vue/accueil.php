@@ -39,7 +39,7 @@
         </nav>
     </header>
 
-    <main>
+    <main class="accueil">
         <?php if (isset($_SESSION["id_utilisateur"])) { ?>
 
             <h2>
@@ -54,7 +54,7 @@
 
             <p>Planifiez vos repas, découvrez des recettes et préparez vos listes de courses.</p>
 
-            <a href="index.php?module=utilisateur&action=inscription">
+            <a class="bouton" href="index.php?module=utilisateur&action=inscription">
                 Créer un compte
             </a>
 
