@@ -36,18 +36,63 @@ class Planning
         return $repas;
     }
 
+    // US06 et US08 utilisent le meme planning pour un compte et une semaine
+    private function creerPlanningSiAbsent(int $idUtilisateur): void
+    {
+        $planning = $this->pdo->prepare(
+            "INSERT INTO planning (id_utilisateur, debut_semaine)
+             VALUES (:utilisateur, CAST(DATE_TRUNC('week', CURRENT_DATE) AS date))
+             ON CONFLICT (id_utilisateur, debut_semaine) DO NOTHING"
+        );
+        $planning->execute(['utilisateur' => $idUtilisateur]);
+    }
+
+    public function ajouterRepas(int $idUtilisateur, int $idRecette, int $jour, string $creneau): string
+    {
+        $this->pdo->beginTransaction();
+        try {
+            // on reprend les portions de la fiche du catalogue directement en base
+            $recette = $this->pdo->prepare(
+                "SELECT portions_reference FROM recette
+                 WHERE id_recette = :recette AND statut = 'validee' AND id_createur IS NULL
+                 FOR SHARE"
+            );
+            $recette->execute(['recette' => $idRecette]);
+            $portions = $recette->fetchColumn();
+            if ($portions === false) {
+                $this->pdo->rollBack();
+                return 'recette_absente';
+            }
+
+            $this->creerPlanningSiAbsent($idUtilisateur);
+            // le jour 0 correspond au lundi. La contrainte UNIQUE protege aussi contre un double clic
+            $repas = $this->pdo->prepare(
+                "INSERT INTO repas_planifie (id_planning, date_repas, creneau, id_recette, portions_choisies)
+                 SELECT id_planning, debut_semaine + CAST(:jour AS integer), :creneau, :recette, :portions
+                 FROM planning
+                 WHERE id_utilisateur = :utilisateur
+                   AND debut_semaine = CAST(DATE_TRUNC('week', CURRENT_DATE) AS date)
+                 ON CONFLICT (id_planning, date_repas, creneau) DO NOTHING"
+            );
+            $repas->execute([
+                'jour' => $jour, 'creneau' => $creneau, 'recette' => $idRecette,
+                'portions' => $portions, 'utilisateur' => $idUtilisateur
+            ]);
+            $this->pdo->commit();
+            return $repas->rowCount() === 1 ? 'ajoute' : 'occupe';
+        } catch (PDOException $exception) {
+            $this->pdo->rollBack();
+            throw $exception;
+        }
+    }
+
     public function sauvegarderEtGenererCourses(int $idUtilisateur): void
     {
         // la sauvegarde et le calcul des courses doivent reussir ensemble
         $this->pdo->beginTransaction();
         try {
             // les repas affiches sont deja en base. Si le planning existe, on garde ses repas
-            $planning = $this->pdo->prepare(
-                "INSERT INTO planning (id_utilisateur, debut_semaine)
-                 VALUES (:utilisateur, CAST(DATE_TRUNC('week', CURRENT_DATE) AS date))
-                 ON CONFLICT (id_utilisateur, debut_semaine) DO NOTHING"
-            );
-            $planning->execute(['utilisateur' => $idUtilisateur]);
+            $this->creerPlanningSiAbsent($idUtilisateur);
 
             // une seule liste par semaine et par compte, meme si on reclique sur le bouton
             $liste = $this->pdo->prepare(

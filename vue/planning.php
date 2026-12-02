@@ -10,6 +10,10 @@
     <main>
         <a href="index.php">Retour à l’accueil</a>
         <h1>Mon planning</h1>
+        <?php if ($message !== ''): ?>
+            <p role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
+        <p><a href="index.php?module=recettes">Choisir une recette à ajouter</a></p>
 
         <table>
             <caption>Semaine en cours</caption>
