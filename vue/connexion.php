@@ -18,7 +18,7 @@
         </nav>
     </header>
 
-    <main>
+    <main class="compte">
 
         <h2>Se connecter</h2>
 

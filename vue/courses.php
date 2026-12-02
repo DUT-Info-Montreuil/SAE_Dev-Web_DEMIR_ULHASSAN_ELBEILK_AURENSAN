@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MealPlan - Ma liste de courses</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <main>
+    <main class="courses">
         <a href="index.php?module=planning">Retour à mon planning</a>
         <h1>Ma liste de courses de la semaine</h1>
         <?php if ($courses === null): ?>
@@ -17,9 +18,11 @@
             <ul>
                 <?php foreach ($courses as $ligne): ?>
                     <li>
-                        <?= htmlspecialchars($ligne['nom'], ENT_QUOTES, 'UTF-8') ?> :
-                        <?= htmlspecialchars(str_replace('.', ',', $ligne['quantite']), ENT_QUOTES, 'UTF-8') ?>
-                        <?= htmlspecialchars($ligne['unite'], ENT_QUOTES, 'UTF-8') ?>
+                        <span><?= htmlspecialchars($ligne['nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                        <strong>
+                            <?= htmlspecialchars(str_replace('.', ',', $ligne['quantite']), ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars($ligne['unite'], ENT_QUOTES, 'UTF-8') ?>
+                        </strong>
                     </li>
                 <?php endforeach; ?>
             </ul>

@@ -1,0 +1,159 @@
+/* Style commun */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #f4efdf;
+  color: #3d3429;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: #a95f32;
+}
+
+/* En-tête et menu */
+header, nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+header {
+  justify-content: space-between;
+  padding: 0.8rem 2.5%;
+  background-color: white;
+  border-bottom: 1px solid #ddd;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+nav a {
+  color: #3d3429;
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+/* Contenu et boutons */
+main {
+  width: 95%;
+  max-width: 1100px;
+  margin: 1.5rem auto;
+  padding: 1.2rem;
+  background-color: white;
+  border-radius: 12px;
+}
+
+.accueil {
+  background-color: #efe1c9;
+}
+
+button, .bouton {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.6rem 1.3rem;
+  border: 0;
+  border-radius: 6px;
+  background-color: #a95f32;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover, .bouton:hover {
+  background-color: #8f4f29;
+}
+
+/* Connexion et inscription */
+.compte {
+  max-width: 450px;
+}
+
+.compte label {
+  display: block;
+}
+
+.compte input:not([type="hidden"]) {
+  width: 100%;
+  margin: 0.3rem 0 1rem;
+  padding: 0.6rem;
+  border: 1px solid #888;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.erreur {
+  color: #8b241a;
+}
+
+/* Cartes du catalogue */
+.recettes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.recettes li {
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+
+.recettes h2 {
+  margin-top: 0;
+}
+
+/* Planning et courses */
+table {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+caption {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+th, td {
+  padding: 0.4rem;
+  border: 1px solid #ddd;
+  text-align: center;
+}
+
+th {
+  background-color: #f4efdf;
+}
+
+.courses {
+  max-width: 700px;
+}
+
+.courses ul {
+  padding: 0;
+  list-style: none;
+}
+
+.courses li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #ddd;
+}

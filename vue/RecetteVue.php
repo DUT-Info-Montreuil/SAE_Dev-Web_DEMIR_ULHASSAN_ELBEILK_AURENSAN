@@ -6,8 +6,9 @@ class RecetteVue
     public function afficherDetail(?Recette $recette): void
     {
         echo '<!doctype html><html lang="fr"><head><meta charset="utf-8">';
+        echo '<meta name="viewport" content="width=device-width, initial-scale=1.0">';
         echo '<title>MealPlan - Détail de la recette</title>';
-        echo '<link rel="stylesheet" href="css/style.css"></head><body>';
+        echo '<link rel="stylesheet" href="css/style.css"></head><body><main>';
         echo '<a href="index.php?module=recettes">Retour aux recettes</a>';
 
         // null veut dire qu'il n'y a pas de recette a afficher pour cette adresse
@@ -33,6 +34,6 @@ class RecetteVue
             echo '<p>' . htmlspecialchars($recette->getEtapes()) . '</p>';
         }
 
-        echo '</body></html>';
+        echo '</main></body></html>';
     }
 }
