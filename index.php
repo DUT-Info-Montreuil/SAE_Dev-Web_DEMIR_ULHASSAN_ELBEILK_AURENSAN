@@ -49,6 +49,7 @@ switch ($module) {
                 $controleur->deconnexion();
                 break;
         }
+        break;
 
     case 'recettes':
         require_once __DIR__ . '/controleur/RecetteControleur.php';
@@ -84,8 +85,7 @@ switch ($module) {
 
     case 'planning':
         require_once __DIR__ . '/controleur/ControleurPlanning.php';
-        // le controleur planning retrouve lui-meme le compte via la session
-        afficherPlanning();
+        gererPlanning($action);
         break;
 
     default:

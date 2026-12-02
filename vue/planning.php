@@ -31,6 +31,11 @@
                 <?php endforeach; ?>
             </tbody>
         </table>
+        <form method="post" action="index.php?module=planning&amp;action=sauvegarder">
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
+            <button type="submit">Sauvegarder le planning et générer la liste de courses</button>
+        </form>
+        <p><a href="index.php?module=planning&amp;action=courses">Voir ma liste de courses</a></p>
     </main>
 </body>
 </html>

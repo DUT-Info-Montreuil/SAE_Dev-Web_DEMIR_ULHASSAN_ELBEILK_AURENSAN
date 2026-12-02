@@ -35,4 +35,83 @@ class Planning
 
         return $repas;
     }
+
+    public function sauvegarderEtGenererCourses(int $idUtilisateur): void
+    {
+        // la sauvegarde et le calcul des courses doivent reussir ensemble
+        $this->pdo->beginTransaction();
+        try {
+            // les repas affiches sont deja en base. Si le planning existe, on garde ses repas
+            $planning = $this->pdo->prepare(
+                "INSERT INTO planning (id_utilisateur, debut_semaine)
+                 VALUES (:utilisateur, CAST(DATE_TRUNC('week', CURRENT_DATE) AS date))
+                 ON CONFLICT (id_utilisateur, debut_semaine) DO NOTHING"
+            );
+            $planning->execute(['utilisateur' => $idUtilisateur]);
+
+            // une seule liste par semaine et par compte, meme si on reclique sur le bouton
+            $liste = $this->pdo->prepare(
+                "INSERT INTO liste_courses (id_planning, date_generation)
+                 SELECT id_planning, CURRENT_DATE FROM planning
+                 WHERE id_utilisateur = :utilisateur
+                   AND debut_semaine = CAST(DATE_TRUNC('week', CURRENT_DATE) AS date)
+                 ON CONFLICT (id_planning) DO UPDATE SET date_generation = CURRENT_DATE
+                 RETURNING id_liste"
+            );
+            $liste->execute(['utilisateur' => $idUtilisateur]);
+            $idListe = $liste->fetchColumn();
+
+            // on recalcule depuis les repas de la semaine, sans ajouter les anciens totaux
+            $effacer = $this->pdo->prepare('DELETE FROM ligne_courses WHERE id_liste = :liste');
+            $effacer->execute(['liste' => $idListe]);
+
+            // ex : 150 g pour 2 portions donnent 225 g pour 3 portions
+            // GROUP BY rassemble le meme ingredient en g, et garde sa ligne en ml a part
+            $ingredients = $this->pdo->prepare(
+                'INSERT INTO ligne_courses (id_liste, id_ingredient, unite, quantite)
+                 SELECT l.id_liste, c.id_ingredient, c.unite,
+                        SUM(c.quantite * rp.portions_choisies / r.portions_reference)
+                 FROM liste_courses l
+                 JOIN planning p ON p.id_planning = l.id_planning
+                 JOIN repas_planifie rp ON rp.id_planning = p.id_planning
+                 JOIN recette r ON r.id_recette = rp.id_recette
+                 JOIN composer c ON c.id_recette = r.id_recette
+                 WHERE l.id_liste = :liste
+                   AND rp.date_repas BETWEEN p.debut_semaine AND p.debut_semaine + 6
+                 GROUP BY l.id_liste, c.id_ingredient, c.unite'
+            );
+            $ingredients->execute(['liste' => $idListe]);
+            $this->pdo->commit();
+        } catch (PDOException $exception) {
+            // si un calcul echoue, on retrouve la liste telle qu'elle etait avant le clic
+            $this->pdo->rollBack();
+            throw $exception;
+        }
+    }
+
+    public function recupererCourses(int $idUtilisateur): ?array
+    {
+        $liste = $this->pdo->prepare(
+            "SELECT l.id_liste FROM liste_courses l
+             JOIN planning p ON p.id_planning = l.id_planning
+             WHERE p.id_utilisateur = :utilisateur
+               AND p.debut_semaine = CAST(DATE_TRUNC('week', CURRENT_DATE) AS date)"
+        );
+        $liste->execute(['utilisateur' => $idUtilisateur]);
+        $idListe = $liste->fetchColumn();
+        if ($idListe === false) {
+            // null = pas encore generee ; un tableau vide = liste generee sans ingredient
+            return null;
+        }
+
+        $lignes = $this->pdo->prepare(
+            'SELECT i.nom, TRIM_SCALE(lc.quantite) AS quantite, lc.unite
+             FROM ligne_courses lc
+             JOIN ingredient i ON i.id_ingredient = lc.id_ingredient
+             WHERE lc.id_liste = :liste
+             ORDER BY i.nom, lc.unite'
+        );
+        $lignes->execute(['liste' => $idListe]);
+        return $lignes->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
