@@ -15,7 +15,7 @@ class Planning
         // la difference entre la date du repas et le lundi donne un numero de jour de 0 a 6
         // la requete garde juste la semaine en cours et les repas du compte connecte
         $requete = $this->pdo->prepare(
-            "SELECT rp.date_repas - p.debut_semaine AS jour, rp.creneau, r.titre
+            "SELECT rp.date_repas - p.debut_semaine AS jour, rp.creneau, r.titre, rp.portions_choisies
              FROM planning p
              JOIN repas_planifie rp ON rp.id_planning = p.id_planning
              JOIN recette r ON r.id_recette = rp.id_recette
@@ -27,10 +27,10 @@ class Planning
         $requete->execute(['id_utilisateur' => $idUtilisateur]);
         $lignes = $requete->fetchAll(PDO::FETCH_ASSOC);
 
-        // on range les titres par jour puis par creneau, ex : $repas[0]['midi'] pour lundi midi
+        // chaque case du planning contient le titre et les portions du repas
         $repas = [];
         foreach ($lignes as $ligne) {
-            $repas[$ligne['jour']][$ligne['creneau']] = $ligne['titre'];
+            $repas[$ligne['jour']][$ligne['creneau']] = $ligne;
         }
 
         return $repas;
@@ -47,19 +47,18 @@ class Planning
         $planning->execute(['utilisateur' => $idUtilisateur]);
     }
 
-    public function ajouterRepas(int $idUtilisateur, int $idRecette, int $jour, string $creneau): string
+    public function ajouterRepas(int $idUtilisateur, int $idRecette, int $jour, string $creneau, int $portions): string
     {
         $this->pdo->beginTransaction();
         try {
-            // on reprend les portions de la fiche du catalogue directement en base
+            // on verifie que la recette fait toujours partie du catalogue
             $recette = $this->pdo->prepare(
-                "SELECT portions_reference FROM recette
+                "SELECT id_recette FROM recette
                  WHERE id_recette = :recette AND statut = 'validee' AND id_createur IS NULL
                  FOR SHARE"
             );
             $recette->execute(['recette' => $idRecette]);
-            $portions = $recette->fetchColumn();
-            if ($portions === false) {
+            if ($recette->fetchColumn() === false) {
                 $this->pdo->rollBack();
                 return 'recette_absente';
             }

@@ -29,9 +29,17 @@
                 <?php foreach ($jours as $numero => $jour): ?>
                     <tr>
                         <th scope="row"><?= $jour ?></th>
-                        <?php /* ?? affiche Aucun repas quand la case midi ou soir manque dans le tableau */ ?>
-                        <td><?= htmlspecialchars($repas[$numero]['midi'] ?? 'Aucun repas', ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars($repas[$numero]['soir'] ?? 'Aucun repas', ENT_QUOTES, 'UTF-8') ?></td>
+                        <?php foreach (['midi', 'soir'] as $creneau): ?>
+                            <td>
+                                <?php if (isset($repas[$numero][$creneau])): ?>
+                                    <?php $repasPrevu = $repas[$numero][$creneau]; ?>
+                                    <?= htmlspecialchars($repasPrevu['titre'], ENT_QUOTES, 'UTF-8') ?><br>
+                                    <small><?= (int) $repasPrevu['portions_choisies'] ?> portion<?= $repasPrevu['portions_choisies'] > 1 ? 's' : '' ?></small>
+                                <?php else: ?>
+                                    Aucun repas
+                                <?php endif; ?>
+                            </td>
+                        <?php endforeach; ?>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
