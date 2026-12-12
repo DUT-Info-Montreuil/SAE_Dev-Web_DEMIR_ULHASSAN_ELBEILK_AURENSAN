@@ -15,6 +15,9 @@
         <?php elseif (empty($courses)): ?>
             <p>Votre planning est sauvegardé. Il n’y a aucun ingrédient à acheter cette semaine.</p>
         <?php else: ?>
+            <button type="button" onclick="window.print()">
+                Imprimer ma liste de courses
+            </button>
             <ul>
                 <?php foreach ($courses as $ligne): ?>
                     <li>
