@@ -46,4 +46,156 @@ class RecetteControleur
         }
         $this->vue->afficherDetail($recette);
     }
+
+
+    
+
+    // US13 (Mathis) : traitement de la création d'une recette
+    public function creerRecette(): void{
+        if (!isset($_SESSION['id_utilisateur'])) {
+            header('Location: index.php?module=utilisateur&action=connexion');
+            exit;
+        }
+
+        $categories = $this->modele->getCategories();
+        $ingredientsDisponibles = $this->modele->getIngredients();
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            // Vérification du jeton CSRF
+            $jeton = $_POST['csrf'] ?? '';
+
+            if (!isset($_SESSION['csrf']) ||
+                !is_string($jeton) ||
+                !hash_equals($_SESSION['csrf'], $jeton)) {
+                http_response_code(403);
+                exit('Requête invalide.');
+            }
+
+            // Récupération des données du formulaire
+            $titre = $_POST['titre'] ?? '';
+            $etapes = $_POST['etapes'] ?? '';
+
+            $temps = filter_input(INPUT_POST, 'temps', FILTER_VALIDATE_INT);
+            $portions = filter_input(INPUT_POST, 'portions', FILTER_VALIDATE_INT);
+            $categorie = filter_input(INPUT_POST, 'categorie', FILTER_VALIDATE_INT);
+
+            $ingredients = $_POST['ingredients'] ?? [];
+
+            // Vérification des informations de la recette
+            if (!is_string($titre) || trim($titre) === '' ||
+                !preg_match('/\A[^\x00]{1,150}\z/u', $titre) ||
+                !is_string($etapes) || trim($etapes) === '' ||
+                str_contains($etapes, "\0") || !preg_match('//u', $etapes) ||
+                !$temps || $temps < 1 || $temps > 2147483647 ||
+                !$portions || $portions < 1 || $portions > 2147483647 ||
+                !$categorie ||
+                !in_array($categorie, array_column($categories, 'id_categorie')) ||
+                !is_array($ingredients) || empty($ingredients)) {
+                http_response_code(400);
+                exit('Informations de la recette invalides.');
+            }
+
+            $idsIngredients = [];
+
+            // Vérification des ingrédients
+            foreach ($ingredients as $ingredient) {
+                if (!is_array($ingredient)) {
+                    http_response_code(400);
+                    exit('Ingrédient invalide.');
+                }
+
+                $id = filter_var(
+                    $ingredient['id_ingredient'] ?? null,
+                    FILTER_VALIDATE_INT
+                );
+
+                $quantite = filter_var(
+                    $ingredient['quantite'] ?? null,
+                    FILTER_VALIDATE_FLOAT
+                );
+
+                $unite = $ingredient['unite'] ?? '';
+
+                if (!$id || $id < 1 ||
+                    !in_array($id, array_column($ingredientsDisponibles, 'id_ingredient')) ||
+                    $quantite === false || !is_finite($quantite) || $quantite <= 0 ||
+                    !in_array($unite, ['g', 'ml', 'unite'], true) ||
+                    in_array($id, $idsIngredients, true)) {
+                    http_response_code(400);
+                    exit('Ingrédient invalide ou en double.');
+                }
+
+                $idsIngredients[] = $id;
+            }
+
+            // Enregistrement de la recette
+            $this->modele->creerRecette(
+                trim($titre),
+                $temps,
+                $portions,
+                trim($etapes),
+                $categorie,
+                $_SESSION['id_utilisateur'],
+                $ingredients
+            );
+
+            header('Location: index.php?module=recettes&action=mesRecettes');
+            exit;
+        }
+
+        require __DIR__ . '/../vue/creer_recette.php';
+    }
+
+
+    // US13 (Mathis) : consultation des recettes personnelles
+    public function consulterMesRecettes(): void{
+        if (!isset($_SESSION['id_utilisateur'])) {
+            header('Location: index.php?module=utilisateur&action=connexion');
+            exit;
+        }
+
+        $recettes = $this->modele->getMesRecettes(
+            $_SESSION['id_utilisateur']
+        );
+
+        require __DIR__ . '/../vue/mes_recettes.php';
+    }
+
+    // US13 (Mathis) : proposition d'une recette à la modération
+    public function proposerRecette(): void{
+        if (!isset($_SESSION['id_utilisateur'])) {
+            header('Location: index.php?module=utilisateur&action=connexion');
+            exit;
+        }
+
+        $jeton = $_POST['csrf'] ?? '';
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' ||
+            !isset($_SESSION['csrf']) ||
+            !is_string($jeton) ||
+            !hash_equals($_SESSION['csrf'], $jeton)) {
+            http_response_code(403);
+            exit('Requête invalide.');
+        }
+
+        $idRecette = filter_input(INPUT_POST, 'id_recette',
+            FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if (!$idRecette) {
+            http_response_code(400);
+            exit('Identifiant de recette invalide.');
+        }
+
+        if (!$this->modele->proposerRecette(
+            $_SESSION['id_utilisateur'], $idRecette
+        )) {
+            http_response_code(403);
+            exit('Impossible de proposer cette recette.');
+        }
+
+        header('Location: index.php?module=recettes&action=mesRecettes');
+        exit;
+    }
+
 }

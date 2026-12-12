@@ -79,6 +79,19 @@ switch ($module) {
                 }
                 $controleur->detail($id);
                 break;
+                
+            // US13 (Mathis) : création et proposition d'une recette
+            case 'creerRecette':
+                $controleur->creerRecette();
+                break;
+
+            case 'mesRecettes':
+                $controleur->consulterMesRecettes();
+                break;
+
+            case 'proposerRecette':
+                $controleur->proposerRecette();
+                break;          
             default:
                 http_response_code(404);
                 echo 'Action inconnue.';

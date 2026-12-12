@@ -38,4 +38,26 @@ class RecetteVue
 
         echo '</main></body></html>';
     }
+
+    // US14 (Mathis) : affichage du bouton et du compteur de likes
+    public function afficherLikes(int $idRecette, int $nombreLikes, bool $aDejaLike): void{
+        echo '<p>Nombre de likes : ' . $nombreLikes . '</p>';
+
+        if (isset($_SESSION['id_utilisateur'])) {
+
+            $action = $aDejaLike ? 'supprimerLike' : 'ajouterLike';
+            $texte = $aDejaLike ? 'Retirer mon like' : 'J\'aime';
+
+            echo '<form method="post" action="index.php?module=recettes&amp;action=' . $action . '">';
+
+            echo '<input type="hidden" name="csrf" value="'
+                . htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') . '">';
+
+            echo '<input type="hidden" name="id_recette" value="' . $idRecette . '">';
+
+            echo '<button type="submit">' . $texte . '</button>';
+
+            echo '</form>';
+        }
+    }
 }
