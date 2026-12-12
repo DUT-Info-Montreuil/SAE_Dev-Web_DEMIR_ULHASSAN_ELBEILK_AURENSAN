@@ -9,8 +9,7 @@ class RecetteModele
         $this->pdo = $pdo;
     }
 
-    public function getRecettesEquipe(string $nom = ''): array
-    {
+    public function getRecettesEquipe(string $nom = ''): array{
         // on prend les infos utiles pour la liste, avec le nom de la categorie grace au JOIN
         // pour R1 on garde les recettes validees de l'equipe, leur id_createur vaut NULL
         $sql = '
@@ -37,4 +36,84 @@ class RecetteModele
         // FETCH_ASSOC donne des lignes indexees par nom de colonne, ex : $recette['titre']
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    // US10 (Mathis) : ajout d'une recette aux favoris
+    public function ajouterFavori(int $idUtilisateur, int $idRecette): bool{
+        $sql = '
+        INSERT INTO favori (id_utilisateur, id_recette)
+        VALUES (:id_utilisateur, :id_recette)
+        ON CONFLICT (id_utilisateur, id_recette) DO NOTHING
+        ';
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id_utilisateur' => $idUtilisateur,
+            'id_recette' => $idRecette
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+
+    // US10 (Mathis) : récupération des identifiants des recettes favorites
+    public function getIdsFavoris(int $idUtilisateur): array{
+        $sql = '
+            SELECT id_recette
+            FROM favori
+            WHERE id_utilisateur = :id_utilisateur
+        ';
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id_utilisateur' => $idUtilisateur
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    // US10 (Mathis) : récupération des recettes favorites de l'utilisateur
+    public function getRecettesFavorites(int $idUtilisateur): array{
+        $sql = '
+            SELECT
+                r.id_recette,
+                r.titre,
+                r.temps_preparation,
+                r.portions_reference,
+                c.nom AS categorie_nom
+            FROM favori f
+            INNER JOIN recette r ON f.id_recette = r.id_recette
+            INNER JOIN categorie c ON r.id_categorie = c.id_categorie
+            WHERE f.id_utilisateur = :id_utilisateur
+            AND r.statut = \'validee\'
+            ORDER BY r.titre
+        ';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_utilisateur' => $idUtilisateur]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // US10 (Mathis) : suppression d'une recette des favoris
+    public function supprimerFavori(int $idUtilisateur, int $idRecette): bool{
+        $sql = '
+            DELETE FROM favori
+            WHERE id_utilisateur = :id_utilisateur
+            AND id_recette = :id_recette
+        ';
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id_utilisateur' => $idUtilisateur,
+            'id_recette' => $idRecette
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    
+
 }

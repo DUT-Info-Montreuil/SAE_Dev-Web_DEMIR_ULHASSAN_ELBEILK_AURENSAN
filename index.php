@@ -65,7 +65,7 @@ switch ($module) {
         switch ($action) {
             case 'index':
             case 'liste':
-                $controleur->consulterRecettes();
+                $controleur->consulterRecettesAvecFavoris();
                 break;
             case 'suggestions':
                 $controleur->consulterRecettes(true);
@@ -79,6 +79,16 @@ switch ($module) {
                 }
                 $controleur->detail($id);
                 break;
+            // US10 (Mathis) : ajout aux favoris
+            case 'ajouterFavori':
+                $controleur->ajouterFavori();
+                break;
+            case 'favoris':
+                $controleur->consulterFavoris();
+                break;
+            case 'supprimerFavori':
+                $controleur->supprimerFavori();
+                break;        
             default:
                 http_response_code(404);
                 echo 'Action inconnue.';
