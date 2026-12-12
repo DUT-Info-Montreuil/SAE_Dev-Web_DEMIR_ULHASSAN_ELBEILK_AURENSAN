@@ -46,4 +46,106 @@ class RecetteControleur
         }
         $this->vue->afficherDetail($recette);
     }
+
+
+    // US14 (Mathis) : traitement de l'ajout d'un like
+    public function ajouterLike(): void{
+        $this->gererLike(true);
+    }
+
+    // US14 (Mathis) : traitement de la suppression d'un like
+    public function supprimerLike(): void{
+        $this->gererLike(false);
+    }
+
+
+    // US14 (Mathis) : gestion et sécurisation des likes
+    private function gererLike(bool $ajout): void{
+        if (!isset($_SESSION['id_utilisateur'])) {
+            header('Location: index.php?module=recettes&action=liste');
+            exit;
+        }
+
+        $jeton = $_POST['csrf'] ?? '';
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' ||
+            !isset($_SESSION['csrf']) ||
+            !is_string($jeton) ||
+            !hash_equals($_SESSION['csrf'], $jeton)) {
+            http_response_code(403);
+            exit('Requête invalide.');
+        }
+
+        $idRecette = filter_input(INPUT_POST, 'id_recette',
+            FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if (!$idRecette) {
+            http_response_code(400);
+            exit('Identifiant de recette invalide.');
+        }
+
+        if ($this->repository->findById($idRecette) === null) {
+            http_response_code(404);
+            exit('Recette introuvable.');
+        }
+
+        $idUtilisateur = $_SESSION['id_utilisateur'];
+
+        if ($ajout) {
+            $this->modele->ajouterLike($idUtilisateur, $idRecette);
+        } else {
+            $this->modele->supprimerLike($idUtilisateur, $idRecette);
+        }
+
+        $this->consulterLikes($idRecette);
+        exit;
+    }
+
+    // US14 (Mathis) : consultation d'une recette avec ses likes
+    public function detailAvecLikes(int $id): void{
+        $recette = $this->repository->findById($id);
+
+        if ($recette === null) {
+            http_response_code(404);
+            $this->vue->afficherDetail(null);
+            return;
+        }
+
+        $nombreLikes = $this->modele->compterLikes($id);
+        $aDejaLike = false;
+
+        if (isset($_SESSION['id_utilisateur'])) {
+            $aDejaLike = $this->modele->aDejaLike(
+                $_SESSION['id_utilisateur'], $id
+            );
+        }
+
+        $this->vue->afficherDetail($recette, $nombreLikes, $aDejaLike);
+    }
+
+    // US14 (Mathis) : récupération des informations sur les likes
+    public function consulterLikes(int $idRecette): void{
+        header('Content-Type: application/json; charset=utf-8');
+
+        if ($this->repository->findById($idRecette) === null) {
+            http_response_code(404);
+            echo json_encode(['erreur' => 'Recette introuvable.']);
+            return;
+        }
+
+        $nombreLikes = $this->modele->compterLikes($idRecette);
+        $aDejaLike = false;
+
+        if (isset($_SESSION['id_utilisateur'])) {
+            $aDejaLike = $this->modele->aDejaLike(
+                $_SESSION['id_utilisateur'],
+                $idRecette
+            );
+        }
+
+        echo json_encode([
+            'nombreLikes' => $nombreLikes,
+            'aDejaLike' => $aDejaLike
+        ]);
+    }
 }

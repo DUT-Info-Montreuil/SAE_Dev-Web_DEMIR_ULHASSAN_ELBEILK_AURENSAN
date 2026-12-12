@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recettes de l'équipe - MealPlan</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/likes.css">
     <script src="js/recherche.js" defer></script>
+    <script src="js/likes.js" defer></script>
 </head>
 <body>
 <main>
@@ -47,6 +49,28 @@
                         Proposée par : <?= htmlspecialchars($recette['createur_pseudo'] ?? 'Équipe', ENT_QUOTES, 'UTF-8') ?> |
                         Statut : <?= htmlspecialchars($recette['statut'], ENT_QUOTES, 'UTF-8') ?>
                     </p>
+
+                    <?php // US14 (Mathis) : affichage des likes ?>
+                    <div class="likes" data-id="<?= (int) $recette['id_recette'] ?>">
+
+                        <p class="compteur-likes">Chargement des likes...</p>
+
+                        <?php if (isset($_SESSION['id_utilisateur'])): ?>
+                            <form method="post" action="index.php?module=recettes&amp;action=ajouterLike">
+
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
+
+                                <input type="hidden" name="id_recette" value="<?= (int) $recette['id_recette'] ?>">
+
+                                <button type="submit" class="bouton-like" disabled>
+                                    J'aime
+                                </button>
+
+                            </form>
+                        <?php endif; ?>
+
+                    </div>
+
                 </li>
             <?php endforeach; ?>
         </ul>

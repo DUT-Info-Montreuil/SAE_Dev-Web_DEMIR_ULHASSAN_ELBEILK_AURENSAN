@@ -37,4 +37,75 @@ class RecetteModele
         // FETCH_ASSOC donne des lignes indexees par nom de colonne, ex : $recette['titre']
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    // US14 (Mathis) : ajout d'un like à une recette
+    public function ajouterLike(int $idUtilisateur, int $idRecette): bool{
+        $sql = '
+            INSERT INTO aimer (id_utilisateur, id_recette)
+            VALUES (:id_utilisateur, :id_recette)
+            ON CONFLICT (id_utilisateur, id_recette) DO NOTHING
+        ';
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id_utilisateur' => $idUtilisateur,
+            'id_recette' => $idRecette
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    // US14 (Mathis) : suppression d'un like
+    public function supprimerLike(int $idUtilisateur, int $idRecette): bool{
+        $sql = '
+            DELETE FROM aimer
+            WHERE id_utilisateur = :id_utilisateur
+            AND id_recette = :id_recette
+        ';
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id_utilisateur' => $idUtilisateur,
+            'id_recette' => $idRecette
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    // US14 (Mathis) : calcul du nombre de likes d'une recette
+    public function compterLikes(int $idRecette): int{
+        $sql = '
+            SELECT COUNT(*)
+            FROM aimer
+            WHERE id_recette = :id_recette
+        ';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_recette' => $idRecette]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    // US14 (Mathis) : vérification du like de l'utilisateur
+    public function aDejaLike(int $idUtilisateur, int $idRecette): bool{
+        $sql = '
+            SELECT 1
+            FROM aimer
+            WHERE id_utilisateur = :id_utilisateur
+            AND id_recette = :id_recette
+        ';
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id_utilisateur' => $idUtilisateur,
+            'id_recette' => $idRecette
+        ]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+
 }
