@@ -64,5 +64,4 @@ class RecetteVue
         echo '</main></body></html>';
 
     }
-
 }

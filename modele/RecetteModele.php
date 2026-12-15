@@ -183,5 +183,127 @@ class RecetteModele
         return $stmt->fetchColumn() !== false;
     }
 
+    // US13 (Mathis) : récupération des catégories
+    public function getCategories(): array{
+        $sql = 'SELECT id_categorie, nom FROM categorie ORDER BY nom';
+
+        $stmt = $this->pdo->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    // US13 (Mathis) : récupération des ingrédients
+    public function getIngredients(): array{
+        $sql = 'SELECT id_ingredient, nom FROM ingredient ORDER BY nom';
+
+        $stmt = $this->pdo->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // US13 (Mathis) : création et proposition d'une recette
+    public function creerRecette(
+        string $titre,
+        int $tempsPreparation,
+        int $portions,
+        string $etapes,
+        int $idCategorie,
+        int $idCreateur,
+        array $ingredients
+    ): int{
+        $this->pdo->beginTransaction();
+
+        try {
+            $sql = '
+                INSERT INTO recette (
+                    titre, temps_preparation, portions_reference,
+                    etapes_preparation, statut, id_categorie, id_createur
+                )
+                VALUES (
+                    :titre, :temps, :portions,
+                    :etapes, :statut, :categorie, :createur
+                )
+                RETURNING id_recette
+            ';
+
+            $stmt = $this->pdo->prepare($sql);
+
+            $stmt->execute([
+                'titre' => $titre,
+                'temps' => $tempsPreparation,
+                'portions' => $portions,
+                'etapes' => $etapes,
+                'statut' => 'brouillon',
+                'categorie' => $idCategorie,
+                'createur' => $idCreateur
+            ]);
+
+            $idRecette = (int) $stmt->fetchColumn();
+
+            $sql = '
+                INSERT INTO composer (
+                    id_recette, id_ingredient, quantite, unite
+                )
+                VALUES (
+                    :recette, :ingredient, :quantite, :unite
+                )
+            ';
+
+            $stmt = $this->pdo->prepare($sql);
+
+            foreach ($ingredients as $ingredient) {
+                $stmt->execute([
+                    'recette' => $idRecette,
+                    'ingredient' => $ingredient['id_ingredient'],
+                    'quantite' => $ingredient['quantite'],
+                    'unite' => $ingredient['unite']
+                ]);
+            }
+
+            $this->pdo->commit();
+
+            return $idRecette;
+
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    // US13 (Mathis) : récupération des recettes de l'utilisateur
+    public function getMesRecettes(int $idUtilisateur): array{
+        $sql = '
+            SELECT r.*, c.nom AS categorie_nom
+            FROM recette r
+            INNER JOIN categorie c ON r.id_categorie = c.id_categorie
+            WHERE r.id_createur = :id_utilisateur
+            ORDER BY r.id_recette DESC
+        ';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_utilisateur' => $idUtilisateur]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // US13 (Mathis) : proposition d'une recette à la modération
+    public function proposerRecette(int $idUtilisateur, int $idRecette): bool{
+        $sql = '
+            UPDATE recette
+            SET statut = \'en_attente\'
+            WHERE id_recette = :id_recette
+            AND id_createur = :id_utilisateur
+            AND statut = \'brouillon\'
+        ';
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id_recette' => $idRecette,
+            'id_utilisateur' => $idUtilisateur
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
 
 }
