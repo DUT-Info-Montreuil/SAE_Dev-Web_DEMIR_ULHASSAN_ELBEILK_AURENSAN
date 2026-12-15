@@ -12,6 +12,7 @@
         <nav>
             <a href="index.php">Accueil</a>
             <a href="index.php?module=recettes">Recettes</a>
+            <a href="index.php?module=recettes&amp;action=favoris">Mes favoris</a>
             <?php /* si l'id est en session on affiche les liens du compte, sinon connexion et inscription */ ?>
             <?php if (isset($_SESSION["id_utilisateur"])) { ?>
                 <a href="index.php?module=planning">Mon planning</a>

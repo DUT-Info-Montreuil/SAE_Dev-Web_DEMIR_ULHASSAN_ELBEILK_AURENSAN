@@ -58,6 +58,21 @@
                         Proposée par : <?= htmlspecialchars($recette['createur_pseudo'] ?? 'Équipe', ENT_QUOTES, 'UTF-8') ?> |
                         Statut : <?= htmlspecialchars($recette['statut'], ENT_QUOTES, 'UTF-8') ?>
                     </p>
+                    <?php // US10 (Mathis) : bouton d'ajout aux favoris ?>
+                    <?php if (isset($_SESSION['id_utilisateur'])): ?>
+                        <form method="post" action="index.php?module=recettes&amp;action=ajouterFavori">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
+
+                            <input type="hidden" name="id_recette" value="<?= (int) $recette['id_recette'] ?>">
+                            <?php if (in_array((int) $recette['id_recette'], $this->idsFavoris, true)): ?>
+                                <button type="submit" formaction="index.php?module=recettes&amp;action=supprimerFavori">
+                                    Retirer des favoris
+                                </button>
+                            <?php else: ?>
+                                <button type="submit">Ajouter aux favoris</button>
+                            <?php endif; ?>
+                        </form>
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
