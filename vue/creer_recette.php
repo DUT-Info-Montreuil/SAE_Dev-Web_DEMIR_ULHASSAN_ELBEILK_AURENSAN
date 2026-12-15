@@ -6,10 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Créer une recette - MealPlan</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/creerRecette.css">
     <script src="js/creerRecette.js" defer></script>
 </head>
 <body>
-<main>
+<main class="creation-recette">
     <a href="index.php">Retour à l'accueil</a>
 
     <h1>Créer et proposer une recette</h1>
