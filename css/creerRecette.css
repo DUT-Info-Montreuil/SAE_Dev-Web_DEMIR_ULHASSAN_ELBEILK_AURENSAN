@@ -1,0 +1,61 @@
+/* US13 (Mathis) : mise en page du formulaire de création */
+
+.creation-recette {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 30px;
+}
+
+.creation-recette form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.creation-recette label {
+    margin-top: 10px;
+}
+
+.creation-recette input,
+.creation-recette select,
+.creation-recette textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+}
+
+.creation-recette h2 {
+    margin-top: 25px;
+}
+
+.creation-recette .ingredient {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.creation-recette #ajouter-ingredient {
+    align-self: flex-start;
+}
+
+.creation-recette textarea {
+    min-height: 180px;
+    resize: vertical;
+}
+
+.creation-recette button[type="submit"] {
+    width: 100%;
+    margin-top: 20px;
+}
+
+@media (max-width: 650px) {
+    .creation-recette {
+        padding: 15px;
+    }
+
+    .creation-recette .ingredient {
+        grid-template-columns: 1fr;
+    }
+}

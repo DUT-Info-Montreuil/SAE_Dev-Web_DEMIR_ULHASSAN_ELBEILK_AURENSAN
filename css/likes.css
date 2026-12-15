@@ -1,0 +1,40 @@
+/* US14 (Mathis) : style des likes */
+
+.likes {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.likes .bouton-like {
+    background-color: white;
+    color: #666;
+    border: 1px solid #ccc;
+    border-radius: 25px;
+    padding: 8px 16px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.likes .bouton-like:hover:not(:disabled) {
+    background-color: #fff0f0;
+    color: #dc2626;
+    border-color: #dc2626;
+}
+
+.likes .bouton-like.actif {
+    background-color: #ffe4e4;
+    color: #dc2626;
+    border-color: #dc2626;
+}
+
+.likes .bouton-like:disabled {
+    cursor: wait;
+    opacity: 0.5;
+}
+
+.compteur-likes {
+    font-size: 15px;
+    font-weight: bold;
+}

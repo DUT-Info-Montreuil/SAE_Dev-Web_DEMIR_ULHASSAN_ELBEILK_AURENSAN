@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recettes de l'équipe - MealPlan</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/likes.css">
     <script src="js/recherche.js" defer></script>
+    <script src="js/filtreTemps.js" defer></script>
+    <script src="js/likes.js" defer></script>
 </head>
 <body>
 <main>
@@ -24,6 +27,16 @@
         <?php endif; ?>
     </form>
 
+
+    <!-- US11 (Mathis) : filtre par temps de préparation -->
+    <form id="filtre-temps">
+        <label for="duree">Temps de préparation maximum (min)</label>
+        <input type="number" id="duree" min="1" required>
+        <button type="submit">Filtrer</button>
+        <button type="reset">Réinitialiser</button>
+    </form>
+
+
     <?php /* $recettes vient du controleur, si la liste est vide on affiche un message */ ?>
     <?php if (empty($recettes)): ?>
         <p><?= $nom === '' ? 'Aucune recette à afficher pour le moment.' : 'Aucune recette ne correspond à cette recherche.' ?></p>
@@ -31,7 +44,7 @@
         <ul class="recettes">
             <?php /* une carte de la liste par recette retournee par le modele */ ?>
             <?php foreach ($recettes as $recette): ?>
-                <li>
+                <li data-duree="<?= (int) $recette['temps_preparation'] ?>">
                     <h2>
                         <?php /* le clic envoie l'id dans l'adresse, &amp; donne le & dans le lien HTML */ ?>
                         <a href="index.php?module=recettes&amp;action=detail&amp;id=<?= (int) $recette['id_recette'] ?>">
@@ -47,6 +60,43 @@
                         Proposée par : <?= htmlspecialchars($recette['createur_pseudo'] ?? 'Équipe', ENT_QUOTES, 'UTF-8') ?> |
                         Statut : <?= htmlspecialchars($recette['statut'], ENT_QUOTES, 'UTF-8') ?>
                     </p>
+                    <?php // US10 (Mathis) : bouton d'ajout aux favoris ?>
+                    <?php if (isset($_SESSION['id_utilisateur'])): ?>
+                        <form method="post" action="index.php?module=recettes&amp;action=ajouterFavori">
+                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
+
+                            <input type="hidden" name="id_recette" value="<?= (int) $recette['id_recette'] ?>">
+                            <?php if (in_array((int) $recette['id_recette'], $this->idsFavoris, true)): ?>
+                                <button type="submit" formaction="index.php?module=recettes&amp;action=supprimerFavori">
+                                    Retirer des favoris
+                                </button>
+                            <?php else: ?>
+                                <button type="submit">Ajouter aux favoris</button>
+                            <?php endif; ?>
+                        </form>
+                    <?php endif; ?>
+
+                    <?php // US14 (Mathis) : affichage des likes ?>
+                    <div class="likes" data-id="<?= (int) $recette['id_recette'] ?>">
+
+                        <p class="compteur-likes">Chargement des likes...</p>
+
+                        <?php if (isset($_SESSION['id_utilisateur'])): ?>
+                            <form method="post" action="index.php?module=recettes&amp;action=ajouterLike">
+
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
+
+                                <input type="hidden" name="id_recette" value="<?= (int) $recette['id_recette'] ?>">
+
+                                <button type="submit" class="bouton-like" disabled>
+                                    J'aime
+                                </button>
+
+                            </form>
+                        <?php endif; ?>
+
+                    </div>
+
                 </li>
             <?php endforeach; ?>
         </ul>

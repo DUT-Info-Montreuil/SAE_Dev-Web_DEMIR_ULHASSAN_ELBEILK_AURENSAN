@@ -170,3 +170,11 @@ th {
 .courses input:checked + span {
   text-decoration: line-through;
 }
+
+/* Applique un style spécifique à l'impression.*/
+@media print {
+    .courses a,
+    .courses button {
+        display: none;
+    }
+}
