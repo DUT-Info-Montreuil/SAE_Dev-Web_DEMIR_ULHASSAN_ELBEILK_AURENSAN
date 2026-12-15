@@ -89,6 +89,24 @@ switch ($module) {
             case 'supprimerFavori':
                 $controleur->supprimerFavori();
                 break;        
+            // US14 (Mathis) : ajout d'un like
+            case 'ajouterLike':
+                $controleur->ajouterLike();
+                break;
+            case 'supprimerLike':
+                $controleur->supprimerLike();
+                break;
+            case 'consulterLikes':
+                $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT,
+                    ['options' => ['min_range' => 1]]);
+
+                if (!$id) {
+                    http_response_code(400);
+                    exit('Identifiant de recette invalide.');
+                }
+
+                $controleur->consulterLikes($id);
+                break;            
             default:
                 http_response_code(404);
                 echo 'Action inconnue.';
