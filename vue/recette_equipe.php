@@ -6,6 +6,7 @@
     <title>Recettes de l'équipe - MealPlan</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/recherche.js" defer></script>
+    <script src="js/filtreTemps.js" defer></script>
 </head>
 <body>
 <main>
@@ -24,6 +25,16 @@
         <?php endif; ?>
     </form>
 
+
+    <!-- US11 (Mathis) : filtre par temps de préparation -->
+    <form id="filtre-temps">
+        <label for="duree">Temps de préparation maximum (min)</label>
+        <input type="number" id="duree" min="1" required>
+        <button type="submit">Filtrer</button>
+        <button type="reset">Réinitialiser</button>
+    </form>
+
+
     <?php /* $recettes vient du controleur, si la liste est vide on affiche un message */ ?>
     <?php if (empty($recettes)): ?>
         <p><?= $nom === '' ? 'Aucune recette à afficher pour le moment.' : 'Aucune recette ne correspond à cette recherche.' ?></p>
@@ -31,7 +42,7 @@
         <ul class="recettes">
             <?php /* une carte de la liste par recette retournee par le modele */ ?>
             <?php foreach ($recettes as $recette): ?>
-                <li>
+                <li data-duree="<?= (int) $recette['temps_preparation'] ?>">
                     <h2>
                         <?php /* le clic envoie l'id dans l'adresse, &amp; donne le & dans le lien HTML */ ?>
                         <a href="index.php?module=recettes&amp;action=detail&amp;id=<?= (int) $recette['id_recette'] ?>">
