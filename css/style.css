@@ -118,6 +118,13 @@ button:hover, .bouton:hover {
   margin-top: 0;
 }
 
+.recettes li img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+}
+
 /* Planning et courses */
 table {
   width: 100%;

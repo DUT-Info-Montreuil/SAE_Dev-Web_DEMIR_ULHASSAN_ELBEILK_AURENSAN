@@ -19,6 +19,7 @@ class RecetteModele
                 r.temps_preparation,
                 r.portions_reference,
                 r.statut,
+                r.image,
                 c.nom AS categorie_nom,
                 u.pseudo AS createur_pseudo
             FROM recette r
@@ -37,7 +38,7 @@ class RecetteModele
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // US10 (Mathis) : ajout d'une recette aux favoris
+    //ajout d'une recette aux favoris
     public function ajouterFavori(int $idUtilisateur, int $idRecette): bool{
         $sql = '
         INSERT INTO favori (id_utilisateur, id_recette)
@@ -56,7 +57,7 @@ class RecetteModele
     }
 
 
-    // US14 (Mathis) : ajout d'un like à une recette
+    //ajout d'un like à une recette
     public function ajouterLike(int $idUtilisateur, int $idRecette): bool{
         $sql = '
             INSERT INTO aimer (id_utilisateur, id_recette)
@@ -74,7 +75,7 @@ class RecetteModele
         return $stmt->rowCount() > 0;
     }
 
-    // US14 (Mathis) : suppression d'un like
+    //suppression d'un like
     public function supprimerLike(int $idUtilisateur, int $idRecette): bool{
         $sql = '
             DELETE FROM aimer
@@ -92,7 +93,7 @@ class RecetteModele
         return $stmt->rowCount() > 0;
     }
 
-    // US10 (Mathis) : récupération des identifiants des recettes favorites
+    //récupération des identifiants des recettes favorites
     public function getIdsFavoris(int $idUtilisateur): array{
         $sql = '
             SELECT id_recette
@@ -109,7 +110,7 @@ class RecetteModele
         return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    // US10 (Mathis) : récupération des recettes favorites de l'utilisateur
+    //récupération des recettes favorites de l'utilisateur
     public function getRecettesFavorites(int $idUtilisateur): array{
         $sql = '
             SELECT
@@ -117,6 +118,7 @@ class RecetteModele
                 r.titre,
                 r.temps_preparation,
                 r.portions_reference,
+                r.image,
                 c.nom AS categorie_nom
             FROM favori f
             INNER JOIN recette r ON f.id_recette = r.id_recette
@@ -132,7 +134,7 @@ class RecetteModele
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // US10 (Mathis) : suppression d'une recette des favoris
+    //suppression d'une recette des favoris
     public function supprimerFavori(int $idUtilisateur, int $idRecette): bool{
         $sql = '
             DELETE FROM favori
@@ -150,7 +152,7 @@ class RecetteModele
         return $stmt->rowCount() > 0;
     }
 
-    // US14 (Mathis) : calcul du nombre de likes d'une recette
+    //calcul du nombre de likes d'une recette
     public function compterLikes(int $idRecette): int{
         $sql = '
             SELECT COUNT(*)
@@ -164,7 +166,7 @@ class RecetteModele
         return (int) $stmt->fetchColumn();
     }
 
-    // US14 (Mathis) : vérification du like de l'utilisateur
+    //vérification du like de l'utilisateur
     public function aDejaLike(int $idUtilisateur, int $idRecette): bool{
         $sql = '
             SELECT 1
@@ -183,7 +185,7 @@ class RecetteModele
         return $stmt->fetchColumn() !== false;
     }
 
-    // US13 (Mathis) : récupération des catégories
+    //récupération des catégories
     public function getCategories(): array{
         $sql = 'SELECT id_categorie, nom FROM categorie ORDER BY nom';
 
@@ -191,7 +193,7 @@ class RecetteModele
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-    // US13 (Mathis) : récupération des ingrédients
+    //récupération des ingrédients
     public function getIngredients(): array{
         $sql = 'SELECT id_ingredient, nom FROM ingredient ORDER BY nom';
 
@@ -200,7 +202,7 @@ class RecetteModele
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // US13 (Mathis) : création et proposition d'une recette
+    //création et proposition d'une recette
     public function creerRecette(
         string $titre,
         int $tempsPreparation,
@@ -269,7 +271,7 @@ class RecetteModele
         }
     }
 
-    // US13 (Mathis) : récupération des recettes de l'utilisateur
+    //récupération des recettes de l'utilisateur
     public function getMesRecettes(int $idUtilisateur): array{
         $sql = '
             SELECT r.*, c.nom AS categorie_nom
@@ -285,7 +287,7 @@ class RecetteModele
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // US13 (Mathis) : proposition d'une recette à la modération
+    //proposition d'une recette à la modération
     public function proposerRecette(int $idUtilisateur, int $idRecette): bool{
         $sql = '
             UPDATE recette

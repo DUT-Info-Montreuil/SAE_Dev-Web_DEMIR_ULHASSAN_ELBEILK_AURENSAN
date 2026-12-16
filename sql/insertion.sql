@@ -1,19 +1,3 @@
--- Reinitialisation propre et insertion des donnees de base MealPlan
-TRUNCATE TABLE
-    ligne_courses,
-    liste_courses,
-    repas_planifie,
-    planning,
-    aimer,
-    favori,
-    composer,
-    recette,
-    ingredient,
-    categorie,
-    utilisateur
-    RESTART IDENTITY CASCADE;
-
-
 -- Insertion des donnees de test
 
 -- Utilisateurs de test (mot de passe de démonstration : Test1234!)
@@ -77,7 +61,7 @@ INSERT INTO ingredient (nom) VALUES
 ('Curry en poudre');         -- 38
 
 -- Recettes validées pour la R2
-INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_preparation, statut, id_categorie) VALUES
+INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_preparation, statut, id_categorie, image) VALUES
 (
     'Poulet curry et lait de coco au riz basmati',
     30,
@@ -87,7 +71,9 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
     '3. Saupoudrer de curry en poudre, melanger 1 minute et verser le lait de coco. Laisser mijoter 15 minutes a feu doux.' || E'\n' ||
     '4. Cuire le riz basmati dans une casserole d''eau bouillante salee pendant 10 minutes, egoutter et servir avec le poulet.',
     'validee',
-    2
+    2,
+    'images/recettes/R1.png'
+
 ),
 (
     'Pates penne cremeuses aux champignons et poulet',
@@ -98,7 +84,8 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
     '3. Faire dorer le poulet et les champignons dans le beurre et l''huile d''olive pendant 8 minutes.' || E'\n' ||
     '4. Incorporer la creme fraiche et le parmesan rape, laisser epaissir 3 minutes puis melanger avec les pates egouttees.',
     'validee',
-    1
+    1,
+    'images/recettes/R2.png'
 ),
 (
     'Dahl de lentilles corail, tomates et lait de coco',
@@ -109,7 +96,8 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
     '3. Ajouter les lentilles corail, les tomates concassees et le lait de coco.' || E'\n' ||
     '4. Couvrir et laisser mijoter 20 minutes en remuant regulierement jusqu''a obtenir une texture onctueuse.',
     'validee',
-    3
+    3,
+    'images/recettes/R3.png'
 ),
 (
     'Shakshuka mediterraneenne aux oeufs et feta',
@@ -120,7 +108,8 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
         '3. Verser les tomates concassees et laisser reduire 10 minutes a feu moyen.' || E'\n' ||
     '4. Creuser des puits dans la sauce, casser les oeufs dedans, parsemer de feta emiettee et de basilic frais puis couvrir 5 minutes.',
     'validee',
-    4
+    4,
+    'images/recettes/R4.png'
 ),
 (
     'Gratin de pommes de terre, courgettes et lardons',
@@ -131,7 +120,8 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
     '3. Disposer les legumes et les lardons dans un plat a gratin, verser la creme fraiche et le lait melanges.' || E'\n' ||
     '4. Recouvrir genereusement de fromage rape et enfourner 30 minutes jusqu''a ce que le dessus soit bien dore.',
     'validee',
-    5
+    5,
+    'images/recettes/R5.png'
 ),
 (
     'Taboule mediterraneen aux pois chiches, feta et citron',
@@ -142,7 +132,8 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
     '3. Egrener la semoule a la fourchette et ajouter les legumes, les pois chiches cuits rinces et la feta en cubes.' || E'\n' ||
     '4. Ciseler le basilic frais, melanger l''ensemble et placer au frais 15 minutes avant de servir.',
     'validee',
-    6
+    6,
+    'images/recettes/R6.png'
 ),
 (
     'Pave de saumon roti, poelee de courgettes et riz basmati',
@@ -153,7 +144,8 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
     '3. Saisir les paves de saumon frais cote peau 4 minutes puis cote chair 3 minutes, arroser de jus de citron.' || E'\n' ||
     '4. Servir le saumon avec le riz basmati, les courgettes et un filet de creme fraiche citronnee.',
     'validee',
-    2
+    2,
+    'images/recettes/R7.png'
 ),
 (
     'Poelee rustique pommes de terre, oeufs et epinards',
@@ -164,7 +156,8 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
     '3. Casser les oeufs directement sur la poelee, parsemer de fromage rape et couvrir 4 minutes jusqu''a cuisson des blancs.' || E'\n' ||
     '4. Servir bien chaud directement dans la poele.',
     'validee',
-    7
+    7,
+    'images/recettes/R8.png'
 ),
 (
     'Bowl frais avocat, saumon, concombre et riz vinaigre',
@@ -175,7 +168,8 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
     '3. Repartir le riz dans deux bols et disposer harmonieusement le saumon, l''avocat, le concombre et les tomates cerises.' || E'\n' ||
     '4. Arroser d''huile d''olive et de jus de citron avant de deguster.',
     'validee',
-    6
+    6,
+    'images/recettes/R9.png'
 ),
 (
     'Fondant moelleux au chocolat noir et banane',
@@ -186,7 +180,8 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
     '3. Ajouter le chocolat fondu et les bananes ecrasees a la fourchette.' || E'\n' ||
     '4. Verser dans un moule beurre et cuire 18 minutes pour garder un coeur fondant.',
     'validee',
-    8
+    8,
+    'images/recettes/R10.png'
 ),
 (
     'Bowl sportif poulet, avocat, epinards et riz basmati',
@@ -197,7 +192,8 @@ INSERT INTO recette (titre, temps_preparation, portions_reference, etapes_prepar
     '3. Faire dorer le poulet, l''oignon et l''ail dans l''huile d''olive pendant 7 minutes, puis ajouter les epinards frais et un filet de lait de coco pour garder le tout moelleux.' || E'\n' ||
     '4. Trancher l''avocat, arroser d''un peu de jus de citron et dresser le tout sur le riz.',
     'validee',
-    9
+    9,
+    'images/recettes/R11.png'
 );
 
 
