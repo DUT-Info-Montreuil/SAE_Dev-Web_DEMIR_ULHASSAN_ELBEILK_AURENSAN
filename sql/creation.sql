@@ -29,6 +29,7 @@ CREATE TABLE recette (
     id_moderateur INTEGER,
     decision VARCHAR(50),
     date_decision DATE,
+    image VARCHAR(255) NOT NULL DEFAULT 'images/recettes/default.png',
     FOREIGN KEY (id_categorie) REFERENCES categorie(id_categorie),
     FOREIGN KEY (id_createur) REFERENCES utilisateur(id_utilisateur),
     FOREIGN KEY (id_moderateur) REFERENCES utilisateur(id_utilisateur),

@@ -17,7 +17,15 @@
     <?php else: ?>
         <ul class="recettes">
             <?php foreach ($recettes as $recette): ?>
+                    <?php
+                    $cheminImage = !empty($recette['image']) ? $recette['image'] : 'images/recettes/default.png';
+                    ?>
                 <li>
+                    <img
+                            src="<?= htmlspecialchars($cheminImage, ENT_QUOTES, 'UTF-8') ?>"
+                            alt="<?= htmlspecialchars($recette['titre'], ENT_QUOTES, 'UTF-8') ?>"
+                            onerror="this.onerror=null;this.src='images/recettes/default.png';"
+                    >
                     <h2>
                         <a href="index.php?module=recettes&amp;action=detail&amp;id=<?= (int) $recette['id_recette'] ?>">
                             <?= htmlspecialchars($recette['titre'], ENT_QUOTES, 'UTF-8') ?>
