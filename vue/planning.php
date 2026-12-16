@@ -54,6 +54,10 @@
                                     <?php $repasPrevu = $repas[$numero][$creneau]; ?>
                                     <?= htmlspecialchars($repasPrevu['titre'], ENT_QUOTES, 'UTF-8') ?><br>
                                     <small><?= (int) $repasPrevu['portions_choisies'] ?> portion<?= $repasPrevu['portions_choisies'] > 1 ? 's' : '' ?></small>
+                                    <br>
+                                    <a href="index.php?module=planning&amp;action=modifier&amp;semaine=<?= $semaine ?>&amp;jour=<?= $numero ?>&amp;creneau=<?= $creneau ?>">
+                                        Modifier
+                                    </a>
                                 <?php else: ?>
                                     Aucun repas
                                 <?php endif; ?>

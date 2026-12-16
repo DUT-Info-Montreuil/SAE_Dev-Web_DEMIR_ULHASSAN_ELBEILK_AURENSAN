@@ -27,6 +27,18 @@ function gererPlanning(string $action): void
     // le compte vient de la session, y compris quand on demande la liste de courses
     $idUtilisateur = $_SESSION['id_utilisateur'];
     $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    // on recupere la semaine choisie
+    $semaine = filter_input(INPUT_GET, 'semaine', FILTER_VALIDATE_INT);
+
+    if ($semaine === null || $semaine === false || $semaine < -520 || $semaine > 520) {
+        $semaine = 0;
+    }
+
+    // on calcule le debut et la fin de la semaine choisie
+    $lundiActuel = strtotime('monday this week');
+    $debutSemaine = date('Y-m-d', strtotime(($semaine * 7) . ' days', $lundiActuel));
+    $finSemaine = date('Y-m-d', strtotime('+6 days', strtotime($debutSemaine)));
+
     switch ($action) {
         case 'ajouter':
             $idRecette = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT,
@@ -83,6 +95,57 @@ function gererPlanning(string $action): void
             header('Location: index.php?module=planning', true, 303);
             return;
 
+        case 'modifier':
+            $jour = filter_input(INPUT_GET, 'jour', FILTER_VALIDATE_INT);
+            $creneau = $_GET['creneau'] ?? '';
+
+            if (!is_int($jour) || !isset($jours[$jour]) || !in_array($creneau, ['midi', 'soir'], true)) {
+                http_response_code(400);
+                exit('Jour ou créneau invalide.');
+            }
+
+            $repas = $modele->recupererRepas($idUtilisateur, $debutSemaine);
+
+            if (!isset($repas[$jour][$creneau])) {
+                http_response_code(404);
+                exit('Repas introuvable.');
+            }
+
+            $repasPrevu = $repas[$jour][$creneau];
+
+            if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+                $recettes = $modele->recupererRecettes();
+                require __DIR__ . '/../vue/modifier_repas.php';
+                return;
+            }
+
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                http_response_code(405);
+                exit('Méthode non autorisée.');
+            }
+
+            verifierJetonPlanning();
+
+            $idRecette = filter_input(INPUT_POST, 'recette', FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
+
+            $portions = filter_input(INPUT_POST, 'portions', FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
+
+            if (!is_int($idRecette) || !is_int($portions)) {
+                http_response_code(400);
+                exit('Recette ou nombre de portions invalide.');
+            }
+
+            if ($modele->modifierRepas($idUtilisateur, $debutSemaine, $jour, $creneau, $idRecette, $portions)) {
+                $_SESSION['message_planning'] = 'Repas modifié.';
+            } else {
+                $_SESSION['message_planning'] = 'Impossible de modifier le repas.';
+            }
+
+            header('Location: index.php?module=planning&semaine=' . $semaine, true, 303);
+            return;
+
         case 'sauvegarder':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 header('Allow: POST');
@@ -113,17 +176,6 @@ function gererPlanning(string $action): void
             exit('Action inconnue.');
     }
 
-    // on recupere la semaine choisie
-    $semaine = filter_input(INPUT_GET, 'semaine', FILTER_VALIDATE_INT);
-
-    if ($semaine === null || $semaine === false || $semaine < -520 || $semaine > 520) {
-        $semaine = 0;
-    }
-
-// on calcule le debut et la fin de la semaine choisie
-    $lundiActuel = strtotime('monday this week');
-    $debutSemaine = date('Y-m-d', strtotime(($semaine * 7) . ' days', $lundiActuel));
-    $finSemaine = date('Y-m-d', strtotime('+6 days', strtotime($debutSemaine)));
 
     $repas = $modele->recupererRepas($idUtilisateur, $debutSemaine);
     // le message ne doit apparaitre qu'une fois apres le retour au planning
