@@ -197,13 +197,42 @@ class Planning
         }
 
         $lignes = $this->pdo->prepare(
-            'SELECT i.nom, TRIM_SCALE(lc.quantite) AS quantite, lc.unite
+            'SELECT lc.id_ligne, i.nom, TRIM_SCALE(lc.quantite) AS quantite, lc.unite, lc.coche
              FROM ligne_courses lc
              JOIN ingredient i ON i.id_ingredient = lc.id_ingredient
              WHERE lc.id_liste = :liste
              ORDER BY i.nom, lc.unite'
         );
         $lignes->execute(['liste' => $idListe]);
-        return $lignes->fetchAll(PDO::FETCH_ASSOC);
+        $resultats = $lignes->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($resultats as &$ligne) {
+            $ligne['id_ligne'] = (int) $ligne['id_ligne'];
+            $ligne['coche'] = filter_var($ligne['coche'], FILTER_VALIDATE_BOOLEAN);
+        }
+        unset($ligne);
+
+        return $resultats;
     }
+
+    public function mettreAJourCoche(int $idUtilisateur, int $idLigne, bool $coche): bool
+    {
+        $requete = $this->pdo->prepare(
+            "UPDATE ligne_courses lc
+             SET coche = :coche
+             FROM liste_courses l
+             JOIN planning p ON p.id_planning = l.id_planning
+             WHERE lc.id_ligne = :id_ligne
+               AND lc.id_liste = l.id_liste
+               AND p.id_utilisateur = :id_utilisateur
+               AND p.debut_semaine = CAST(DATE_TRUNC('week', CURRENT_DATE) AS date)"
+        );
+        $requete->bindValue(':coche', $coche, PDO::PARAM_BOOL);
+        $requete->bindValue(':id_ligne', $idLigne, PDO::PARAM_INT);
+        $requete->bindValue(':id_utilisateur', $idUtilisateur, PDO::PARAM_INT);
+        $requete->execute();
+
+        return $requete->rowCount() > 0;
+    }
+
 }

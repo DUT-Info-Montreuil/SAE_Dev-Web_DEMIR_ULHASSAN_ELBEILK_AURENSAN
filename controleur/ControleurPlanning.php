@@ -168,6 +168,36 @@ function gererPlanning(string $action): void
             require __DIR__ . '/../vue/courses.php';
             return;
 
+        case 'cocherCourse':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                header('Allow: POST');
+                http_response_code(405);
+                exit('Méthode non autorisée.');
+            }
+            verifierJetonPlanning();
+
+            $idLigne = filter_input(INPUT_POST, 'id_ligne', FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
+            $coche = !empty($_POST['coche']);
+
+            if (!$idLigne) {
+                http_response_code(400);
+                exit('Identifiant de ligne invalide.');
+            }
+            try {
+                $misAJour = $modele->mettreAJourCoche($idUtilisateur, $idLigne, $coche);
+            } catch (PDOException $exception) {
+                http_response_code(500);
+                exit('Impossible de mettre à jour la ligne de courses.');
+            }
+            if (!$misAJour) {
+                http_response_code(404);
+                exit('Ligne de courses introuvable.');
+            }
+            header('Location: index.php?module=planning&action=courses', true, 303);
+            exit;
+
+
         case 'index':
             break;
 
