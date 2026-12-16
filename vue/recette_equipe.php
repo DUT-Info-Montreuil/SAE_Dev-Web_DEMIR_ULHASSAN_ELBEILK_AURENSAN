@@ -44,7 +44,15 @@
         <ul class="recettes">
             <?php /* une carte de la liste par recette retournee par le modele */ ?>
             <?php foreach ($recettes as $recette): ?>
+                <?php
+                $cheminImage = !empty($recette['image']) ? $recette['image'] : 'images/recettes/default.png';
+                ?>
                 <li data-duree="<?= (int) $recette['temps_preparation'] ?>">
+                    <img
+                            src="<?= htmlspecialchars($cheminImage, ENT_QUOTES, 'UTF-8') ?>"
+                            alt="<?= htmlspecialchars($recette['titre'], ENT_QUOTES, 'UTF-8') ?>"
+                            onerror="this.onerror=null;this.src='images/recettes/default.png';"
+                    >
                     <h2>
                         <?php /* le clic envoie l'id dans l'adresse, &amp; donne le & dans le lien HTML */ ?>
                         <a href="index.php?module=recettes&amp;action=detail&amp;id=<?= (int) $recette['id_recette'] ?>">
@@ -60,7 +68,7 @@
                         Proposée par : <?= htmlspecialchars($recette['createur_pseudo'] ?? 'Équipe', ENT_QUOTES, 'UTF-8') ?> |
                         Statut : <?= htmlspecialchars($recette['statut'], ENT_QUOTES, 'UTF-8') ?>
                     </p>
-                    <?php // US10 (Mathis) : bouton d'ajout aux favoris ?>
+                    <?php  ?>
                     <?php if (isset($_SESSION['id_utilisateur'])): ?>
                         <form method="post" action="index.php?module=recettes&amp;action=ajouterFavori">
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
@@ -76,7 +84,7 @@
                         </form>
                     <?php endif; ?>
 
-                    <?php // US14 (Mathis) : affichage des likes ?>
+                    <?php ?>
                     <div class="likes" data-id="<?= (int) $recette['id_recette'] ?>">
 
                         <p class="compteur-likes">Chargement des likes...</p>
