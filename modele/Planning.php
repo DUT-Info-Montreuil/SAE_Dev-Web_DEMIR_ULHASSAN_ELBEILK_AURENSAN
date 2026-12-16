@@ -15,7 +15,7 @@ class Planning
         // la difference entre la date du repas et le lundi donne un numero de jour de 0 a 6
         // la requete garde juste la semaine en cours et les repas du compte connecte
         $requete = $this->pdo->prepare(
-            "SELECT rp.date_repas - p.debut_semaine AS jour, rp.creneau, r.titre, rp.portions_choisies
+            "SELECT rp.date_repas - p.debut_semaine AS jour, rp.creneau, r.titre, rp.portions_choisies, rp.id_recette
              FROM planning p
              JOIN repas_planifie rp ON rp.id_planning = p.id_planning
              JOIN recette r ON r.id_recette = rp.id_recette
@@ -134,6 +134,51 @@ class Planning
             $this->pdo->rollBack();
             throw $exception;
         }
+    }
+
+    public function recupererRecettes(): array
+    {
+        $requete = $this->pdo->prepare(
+            "SELECT id_recette, titre FROM recette
+         WHERE statut = 'validee' AND id_createur IS NULL
+         ORDER BY titre"
+        );
+        $requete->execute();
+
+        return $requete->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function modifierRepas(int $idUtilisateur, string $debutSemaine, int $jour, string $creneau, int $idRecette, int $portions): bool
+    {
+        $requete = $this->pdo->prepare(
+            "UPDATE repas_planifie
+         SET id_recette = :recette, portions_choisies = :portions
+         WHERE id_planning IN (
+             SELECT id_planning FROM planning
+             WHERE id_utilisateur = :utilisateur
+             AND debut_semaine = :semaine
+         )
+         AND date_repas = CAST(:debut AS date) + CAST(:jour AS integer)
+         AND creneau = :creneau
+         AND EXISTS (
+             SELECT 1 FROM recette
+             WHERE id_recette = :recette_verifiee
+             AND statut = 'validee' AND id_createur IS NULL
+         )"
+        );
+
+        $requete->execute([
+            'recette' => $idRecette,
+            'portions' => $portions,
+            'utilisateur' => $idUtilisateur,
+            'semaine' => $debutSemaine,
+            'debut' => $debutSemaine,
+            'jour' => $jour,
+            'creneau' => $creneau,
+            'recette_verifiee' => $idRecette
+        ]);
+
+        return $requete->rowCount() === 1;
     }
 
     public function recupererCourses(int $idUtilisateur): ?array
