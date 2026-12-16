@@ -75,7 +75,7 @@
 
                             <input type="hidden" name="id_recette" value="<?= (int) $recette['id_recette'] ?>">
                             <?php if (in_array((int) $recette['id_recette'], $this->idsFavoris, true)): ?>
-                                <button type="submit" formaction="index.php?module=recettes&amp;action=supprimerFavori">
+                                <button type="submit" name="retour" value="liste" formaction="index.php?module=recettes&amp;action=supprimerFavori">
                                     Retirer des favoris
                                 </button>
                             <?php else: ?>

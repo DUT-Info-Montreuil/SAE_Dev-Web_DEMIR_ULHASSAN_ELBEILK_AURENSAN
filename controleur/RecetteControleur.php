@@ -112,7 +112,6 @@ class RecetteControleur
         $this->consulterRecettes();
     }
 
-    // US10 (Mathis) : traitement de la suppression d'un favori
     public function supprimerFavori(): void{
         if (!isset($_SESSION['id_utilisateur'])) {
             header('Location: index.php?module=utilisateur&action=connexion');
@@ -142,21 +141,26 @@ class RecetteControleur
             $idRecette
         );
 
-        header('Location: index.php?module=recettes&action=favoris');
+        $retour = $_POST['retour'] ?? 'favoris';
+        $url = ($retour === 'liste')
+            ? 'index.php?module=recettes&action=liste'
+            : 'index.php?module=recettes&action=favoris';
+
+        header('Location: ' . $url);
         exit;
     }
 
-        // US14 (Mathis) : traitement de l'ajout d'un like
+        //traitement de l'ajout d'un like
     public function ajouterLike(): void{
         $this->gererLike(true);
     }
 
-    // US14 (Mathis) : traitement de la suppression d'un like
+    //traitement de la suppression d'un like
     public function supprimerLike(): void{
         $this->gererLike(false);
     }
 
-    // US14 (Mathis) : gestion et sécurisation des likes
+    //gestion et sécurisation des likes
     private function gererLike(bool $ajout): void{
         if (!isset($_SESSION['id_utilisateur'])) {
             header('Location: index.php?module=recettes&action=liste');
@@ -198,7 +202,7 @@ class RecetteControleur
         exit;
     }
 
-    // US14 (Mathis) : consultation d'une recette avec ses likes
+    //consultation d'une recette avec ses likes
     public function detailAvecLikes(int $id): void{
         $recette = $this->repository->findById($id);
 
@@ -220,7 +224,7 @@ class RecetteControleur
         $this->vue->afficherDetail($recette, $nombreLikes, $aDejaLike);
     }
 
-    // US14 (Mathis) : récupération des informations sur les likes
+    //récupération des informations sur les likes
     public function consulterLikes(int $idRecette): void{
         header('Content-Type: application/json; charset=utf-8');
 
@@ -248,7 +252,7 @@ class RecetteControleur
 
 
 
-    // US13 (Mathis) : traitement de la création d'une recette
+    //création d'une recette
     public function creerRecette(): void{
         if (!isset($_SESSION['id_utilisateur'])) {
             header('Location: index.php?module=utilisateur&action=connexion');
@@ -346,7 +350,7 @@ class RecetteControleur
     }
 
 
-    // US13 (Mathis) : consultation des recettes personnelles
+    //consultation des recettes personnelles
     public function consulterMesRecettes(): void{
         if (!isset($_SESSION['id_utilisateur'])) {
             header('Location: index.php?module=utilisateur&action=connexion');
@@ -360,7 +364,7 @@ class RecetteControleur
         require __DIR__ . '/../vue/mes_recettes.php';
     }
 
-    // US13 (Mathis) : proposition d'une recette à la modération
+    //proposition d'une recette à la modération
     public function proposerRecette(): void{
         if (!isset($_SESSION['id_utilisateur'])) {
             header('Location: index.php?module=utilisateur&action=connexion');
