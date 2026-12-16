@@ -9,7 +9,7 @@ class Planning
         $this->pdo = $pdo;
     }
 
-    public function recupererRepas(int $idUtilisateur): array
+    public function recupererRepas(int $idUtilisateur, string $debutSemaine): array
     {
         // on relie le planning au repas et le repas a la recette pour avoir son titre
         // la difference entre la date du repas et le lundi donne un numero de jour de 0 a 6
@@ -20,11 +20,14 @@ class Planning
              JOIN repas_planifie rp ON rp.id_planning = p.id_planning
              JOIN recette r ON r.id_recette = rp.id_recette
              WHERE p.id_utilisateur = :id_utilisateur
-               AND p.debut_semaine = CAST(DATE_TRUNC('week', CURRENT_DATE) AS date)
+               AND p.debut_semaine = :debut_semaine
                AND rp.date_repas BETWEEN p.debut_semaine AND p.debut_semaine + 6"
         );
         // on passe l'id a part, PDO le place dans le parametre :id_utilisateur
-        $requete->execute(['id_utilisateur' => $idUtilisateur]);
+        $requete->execute([
+            'id_utilisateur' => $idUtilisateur,
+            'debut_semaine' => $debutSemaine
+        ]);
         $lignes = $requete->fetchAll(PDO::FETCH_ASSOC);
 
         // chaque case du planning contient le titre et les portions du repas

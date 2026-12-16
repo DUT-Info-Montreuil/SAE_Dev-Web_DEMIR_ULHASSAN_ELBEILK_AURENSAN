@@ -10,13 +10,29 @@
     <main>
         <a href="index.php">Retour à l’accueil</a>
         <h1>Mon planning</h1>
+        <p>
+            <a href="index.php?module=planning&amp;semaine=<?= $semaine - 1 ?>">
+                Semaine précédente
+            </a>
+            |
+            <a href="index.php?module=planning">
+                Semaine actuelle
+            </a>
+            |
+            <a href="index.php?module=planning&amp;semaine=<?= $semaine + 1 ?>">
+                Semaine suivante
+            </a>
+        </p>
         <?php if ($message !== ''): ?>
             <p role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
         <p><a href="index.php?module=recettes">Choisir une recette à ajouter</a></p>
 
         <table>
-            <caption>Semaine en cours</caption>
+            <caption>
+                Semaine du <?= date('d/m/Y', strtotime($debutSemaine)) ?>
+                au <?= date('d/m/Y', strtotime($finSemaine)) ?>
+            </caption>
             <thead>
                 <tr>
                     <th scope="col">Jour</th>
@@ -28,7 +44,10 @@
                 <?php /* foreach passe sur les 7 jours dans l'ordre et donne leur numero de 0 a 6 */ ?>
                 <?php foreach ($jours as $numero => $jour): ?>
                     <tr>
-                        <th scope="row"><?= $jour ?></th>
+                        <th scope="row">
+                            <?= $jour ?>
+                            <?= date('d/m', strtotime("+$numero days", strtotime($debutSemaine))) ?>
+                        </th>
                         <?php foreach (['midi', 'soir'] as $creneau): ?>
                             <td>
                                 <?php if (isset($repas[$numero][$creneau])): ?>

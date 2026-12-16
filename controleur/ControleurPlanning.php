@@ -113,7 +113,19 @@ function gererPlanning(string $action): void
             exit('Action inconnue.');
     }
 
-    $repas = $modele->recupererRepas($idUtilisateur);
+    // on recupere la semaine choisie
+    $semaine = filter_input(INPUT_GET, 'semaine', FILTER_VALIDATE_INT);
+
+    if ($semaine === null || $semaine === false || $semaine < -520 || $semaine > 520) {
+        $semaine = 0;
+    }
+
+// on calcule le debut et la fin de la semaine choisie
+    $lundiActuel = strtotime('monday this week');
+    $debutSemaine = date('Y-m-d', strtotime(($semaine * 7) . ' days', $lundiActuel));
+    $finSemaine = date('Y-m-d', strtotime('+6 days', strtotime($debutSemaine)));
+
+    $repas = $modele->recupererRepas($idUtilisateur, $debutSemaine);
     // le message ne doit apparaitre qu'une fois apres le retour au planning
     $message = $_SESSION['message_planning'] ?? '';
     unset($_SESSION['message_planning']);
