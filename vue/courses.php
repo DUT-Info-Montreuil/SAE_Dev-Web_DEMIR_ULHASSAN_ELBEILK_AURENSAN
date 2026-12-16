@@ -7,32 +7,43 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <main class="courses">
-        <a href="index.php?module=planning">Retour à mon planning</a>
-        <h1>Ma liste de courses de la semaine</h1>
-        <?php if ($courses === null): ?>
-            <p>Vous pouvez générer votre première liste depuis le planning.</p>
-        <?php elseif (empty($courses)): ?>
-            <p>Votre planning est sauvegardé. Il n’y a aucun ingrédient à acheter cette semaine.</p>
-        <?php else: ?>
-            <button type="button" onclick="window.print()">
-                Imprimer ma liste de courses
-            </button>
-            <ul>
-                <?php foreach ($courses as $ligne): ?>
-                    <li>
+<main class="courses">
+    <a href="index.php?module=planning">Retour à mon planning</a>
+    <h1>Ma liste de courses de la semaine</h1>
+    <?php if ($courses === null): ?>
+        <p>Vous pouvez générer votre première liste depuis le planning.</p>
+    <?php elseif (empty($courses)): ?>
+        <p>Votre planning est sauvegardé. Il n’y a aucun ingrédient à acheter cette semaine.</p>
+    <?php else: ?>
+        <button type="button" onclick="window.print()">
+            Imprimer ma liste de courses
+        </button>
+        <ul>
+            <?php foreach ($courses as $ligne): ?>
+                <li>
+                    <form method="post" action="index.php?module=planning&amp;action=cocherCourse">
+                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="id_ligne" value="<?= (int) $ligne['id_ligne'] ?>">
+                        <input type="hidden" name="coche" value="0">
                         <label>
-                            <input type="checkbox">
+                            <input
+                                    type="checkbox"
+                                    name="coche"
+                                    value="1"
+                                    onchange="this.form.submit()"
+                                    <?= !empty($ligne['coche']) ? 'checked' : '' ?>
+                            >
                             <span><?= htmlspecialchars($ligne['nom'], ENT_QUOTES, 'UTF-8') ?></span>
                             <strong>
-                                <?= htmlspecialchars(str_replace('.', ',', $ligne['quantite']), ENT_QUOTES, 'UTF-8') ?>
+                                <?= htmlspecialchars(str_replace('.', ',', (string) $ligne['quantite']), ENT_QUOTES, 'UTF-8') ?>
                                 <?= htmlspecialchars($ligne['unite'], ENT_QUOTES, 'UTF-8') ?>
                             </strong>
                         </label>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-    </main>
+                    </form>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</main>
 </body>
 </html>
