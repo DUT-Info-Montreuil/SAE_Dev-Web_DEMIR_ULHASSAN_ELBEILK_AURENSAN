@@ -6,7 +6,9 @@ function actualiserLike(recette, donnees) {
     const bouton = recette.querySelector('.bouton-like');
 
     if (bouton) {
-        bouton.textContent = donnees.aDejaLike ? '♥' : '♡';
+        bouton.textContent = donnees.aDejaLike
+            ? '♥ Retirer mon like'
+            : "♡ J'aime";
 
         bouton.classList.toggle('actif', donnees.aDejaLike);
 
