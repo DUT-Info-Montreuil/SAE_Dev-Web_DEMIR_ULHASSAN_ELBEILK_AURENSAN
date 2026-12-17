@@ -17,12 +17,25 @@
 
     <form method="get" action="index.php" role="search">
         <input type="hidden" name="module" value="recettes">
+
+        <label for="categorie">Catégorie</label>
+        <select id="categorie" name="categorie">
+            <option value="">Toutes les catégories</option>
+            <?php foreach ($categories as $categorie): ?>
+                <?php $idCat = (int) $categorie['id_categorie']; ?>
+                <option value="<?= $idCat ?>"<?= ($idCategorie === $idCat) ? ' selected' : '' ?>>
+                    <?= htmlspecialchars($categorie['nom'], ENT_QUOTES, 'UTF-8') ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+
         <label for="nom">Nom de la recette</label>
         <input type="search" id="nom" name="nom" list="suggestions" maxlength="150"
                value="<?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>">
         <datalist id="suggestions"></datalist>
-        <button type="submit">Rechercher</button>
-        <?php if ($nom !== ''): ?>
+
+        <button type="submit">Filtrer</button>
+        <?php if ($nom !== '' || $idCategorie !== null): ?>
             <a href="index.php?module=recettes">Toutes les recettes</a>
         <?php endif; ?>
     </form>
@@ -39,7 +52,7 @@
 
     <?php /* $recettes vient du controleur, si la liste est vide on affiche un message */ ?>
     <?php if (empty($recettes)): ?>
-        <p><?= $nom === '' ? 'Aucune recette à afficher pour le moment.' : 'Aucune recette ne correspond à cette recherche.' ?></p>
+        <p><?= ($nom === '' && $idCategorie === null) ? 'Aucune recette à afficher pour le moment.' : 'Aucune recette ne correspond aux filtres sélectionnés.' ?></p>
     <?php else: ?>
         <ul class="recettes">
             <?php /* une carte de la liste par recette retournee par le modele */ ?>

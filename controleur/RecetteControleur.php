@@ -28,7 +28,29 @@ class RecetteControleur
             exit('Recherche invalide.');
         }
         $nom = trim($nom);
-        $recettes = $this->modele->getRecettesEquipe($nom);
+
+        $categorieBrute = $_GET['categorie'] ?? '';
+        $idCategorie = null;
+        if ($categorieBrute !== '') {
+            if (!is_string($categorieBrute)) {
+                http_response_code(400);
+                exit('Catégorie invalide.');
+            }
+            $valide = filter_var(
+                $categorieBrute,
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1, 'max_range' => 2147483647]]
+            );
+            if ($valide === false) {
+                http_response_code(400);
+                exit('Catégorie invalide.');
+            }
+            $idCategorie = $valide;
+        }
+
+        $categories = $this->modele->getCategories();
+        $recettes = $this->modele->getRecettesEquipe($nom, $idCategorie);
+
         if ($suggestions) {
             // Pendant la saisie, le navigateur a seulement besoin des titres.
             header('Content-Type: application/json; charset=utf-8');
