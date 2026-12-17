@@ -88,6 +88,30 @@ class Planning
         }
     }
 
+    public function supprimerRepas(int $idUtilisateur, string $debutSemaine, int $jour, string $creneau): bool
+    {
+        $requete = $this->pdo->prepare(
+            "DELETE FROM repas_planifie
+         WHERE id_planning IN (
+             SELECT id_planning FROM planning
+             WHERE id_utilisateur = :utilisateur
+             AND debut_semaine = :semaine
+         )
+         AND date_repas = CAST(:debut AS date) + CAST(:jour AS integer)
+         AND creneau = :creneau"
+        );
+
+        $requete->execute([
+            'utilisateur' => $idUtilisateur,
+            'semaine' => $debutSemaine,
+            'debut' => $debutSemaine,
+            'jour' => $jour,
+            'creneau' => $creneau
+        ]);
+
+        return $requete->rowCount() === 1;
+    }
+
     public function sauvegarderEtGenererCourses(int $idUtilisateur): void
     {
         // la sauvegarde et le calcul des courses doivent reussir ensemble

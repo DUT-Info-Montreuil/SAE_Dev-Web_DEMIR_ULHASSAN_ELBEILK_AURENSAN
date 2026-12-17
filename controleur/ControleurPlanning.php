@@ -163,6 +163,32 @@ function gererPlanning(string $action): void
             header('Location: index.php?module=planning&action=courses', true, 303);
             return;
 
+        case 'supprimer':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                header('Allow: POST');
+                http_response_code(405);
+                exit('Méthode non autorisée.');
+            }
+
+            verifierJetonPlanning();
+
+            $jour = filter_input(INPUT_POST, 'jour', FILTER_VALIDATE_INT);
+            $creneau = $_POST['creneau'] ?? '';
+
+            if (!is_int($jour) || !isset($jours[$jour]) || !in_array($creneau, ['midi', 'soir'], true)) {
+                http_response_code(400);
+                exit('Jour ou créneau invalide.');
+            }
+
+            if ($modele->supprimerRepas($idUtilisateur, $debutSemaine, $jour, $creneau)) {
+                $_SESSION['message_planning'] = 'Repas supprimé.';
+            } else {
+                $_SESSION['message_planning'] = 'Repas introuvable.';
+            }
+
+            header('Location: index.php?module=planning&semaine=' . $semaine, true, 303);
+            return;
+
         case 'courses':
             $courses = $modele->recupererCourses($idUtilisateur);
             require __DIR__ . '/../vue/courses.php';

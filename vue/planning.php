@@ -58,6 +58,12 @@
                                     <a href="index.php?module=planning&amp;action=modifier&amp;semaine=<?= $semaine ?>&amp;jour=<?= $numero ?>&amp;creneau=<?= $creneau ?>">
                                         Modifier
                                     </a>
+                                    <form method="post" action="index.php?module=planning&amp;action=supprimer&amp;semaine=<?= $semaine ?>">
+                                        <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="jour" value="<?= $numero ?>">
+                                        <input type="hidden" name="creneau" value="<?= $creneau ?>">
+                                        <button type="submit">Supprimer</button>
+                                    </form>
                                 <?php else: ?>
                                     Aucun repas
                                 <?php endif; ?>
