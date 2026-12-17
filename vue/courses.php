@@ -18,6 +18,9 @@
         <button type="button" onclick="window.print()">
             Imprimer ma liste de courses
         </button>
+        <a class="bouton" href="index.php?module=planning&amp;action=exporterCourses">
+            Exporter ma liste de courses
+        </a>
         <ul>
             <?php foreach ($courses as $ligne): ?>
                 <li>

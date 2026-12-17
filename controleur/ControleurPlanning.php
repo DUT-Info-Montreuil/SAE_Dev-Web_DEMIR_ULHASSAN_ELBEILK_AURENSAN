@@ -223,6 +223,26 @@ function gererPlanning(string $action): void
             header('Location: index.php?module=planning&action=courses', true, 303);
             exit;
 
+        case 'exporterCourses':
+            $courses = $modele->recupererCourses($idUtilisateur);
+            if ($courses === null || empty($courses)) {
+                http_response_code(404);
+                exit('Aucune liste de courses à exporter.');
+            }
+
+            $lignes = ['Ma liste de courses de la semaine', ''];
+            foreach ($courses as $ligne) {
+                $quantite = str_replace('.', ',', (string) $ligne['quantite']);
+                $etat = !empty($ligne['coche']) ? '[x]' : '[ ]';
+                $lignes[] = $etat . ' ' . $ligne['nom'] . ' : ' . $quantite . ' ' . $ligne['unite'];
+            }
+            $contenu = implode("\n", $lignes) . "\n";
+
+            header('Content-Type: text/plain; charset=UTF-8');
+            header('Content-Disposition: attachment; filename="liste-courses.txt"');
+            echo $contenu;
+            exit;
+
 
         case 'index':
             break;
